@@ -535,6 +535,7 @@ Fund storage contract used by 0xSplits' V2 splits.
 
 - [Quantstamp audit](https://obol.org/charon_quantstamp_assessment.pdf) — Charon.
 - [Sigma Prime audit](https://obol.org/charon_sigma_prime_assessment.pdf) — Charon.
+- [Trail of Bits audit](https://obol.org/charon_trail_of_bits_assessment.pdf) — Charon Pedersen DKG.
 - [Charon threat model](https://obol.org/charon_threat_model.pdf).
 - Obol-splits contracts have their own audits listed in the [security overview](https://docs.obol.org/next/advanced-and-troubleshooting/security/overview#list-of-security-audits-and-assessments).
 
