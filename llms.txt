@@ -81,6 +81,7 @@
 - [deploy-obol-ovm skill](https://github.com/ObolNetwork/obol-splits/blob/main/.claude/skills/deploy-obol-ovm/SKILL.md): factory deploy, role grants, distribute, sweep, withdraw, consolidate, deposit. Default for new clusters.
 - [Quantstamp audit](https://obol.org/charon_quantstamp_assessment.pdf): Charon security review.
 - [Sigma Prime audit](https://obol.org/charon_sigma_prime_assessment.pdf): second Charon audit.
+- [Trail of Bits audit](https://obol.org/charon_trail_of_bits_assessment.pdf): Charon Pedersen DKG code review.
 - [Threat model](https://obol.org/charon_threat_model.pdf): Charon adversarial analysis.
 
 ## Specs & research
