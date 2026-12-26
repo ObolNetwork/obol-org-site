@@ -1,0 +1,23 @@
+# Cloudflare Pages response headers. scripts/check-dist.mjs checks the built
+# result and that no page needs anything the CSP forbids.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# HTML pages get the strict set (CSP and friends) appended at build time by
+# scripts/page-headers.mjs, so PDFs and logos stay embeddable as before.
+
+# Built assets have content hashes in their names.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Agents and partner decks fetch these. Keep them readable cross-origin, as today.
+/llms.txt
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+/llms-full.txt
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+/skill.md
+  Access-Control-Allow-Origin: *
+  Content-Type: text/markdown; charset=utf-8

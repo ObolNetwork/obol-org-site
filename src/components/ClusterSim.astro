@@ -1,0 +1,117 @@
+---
+// "Break the cluster": switch operators off and see the 3-of-4 threshold hold,
+// then fail. A simulation, labelled as one. Works without JS as a still diagram.
+const ops = [
+  { n: 1, x: 90, y: 80, clients: 'Lighthouse · Geth' },
+  { n: 2, x: 470, y: 80, clients: 'Teku · Nethermind' },
+  { n: 3, x: 90, y: 340, clients: 'Lodestar · Besu' },
+  { n: 4, x: 470, y: 340, clients: 'Nimbus · Reth' },
+];
+---
+<div class="sim" data-sim>
+  <div class="sim-fig">
+    <svg viewBox="0 0 560 420" role="img" aria-label="A cluster of four operators running one validator. Any three can sign." class="sim-svg">
+      {ops.map((o) => <line x1={o.x} y1={o.y} x2="280" y2="210" class="sim-link" data-link={o.n} />)}
+      <path d="M280 148l60 34v56l-60 34-60-34v-56z" class="sim-hex" data-hex />
+      <text x="280" y="204" text-anchor="middle" class="sim-v">Validator</text>
+      <text x="280" y="228" text-anchor="middle" class="sim-vs mono" data-hex-label>signing</text>
+      {ops.map((o) => (
+        <g class="sim-op" data-op={o.n}>
+          <circle cx={o.x} cy={o.y} r="30" class="sim-node" />
+          <text x={o.x} y={o.y + 6} text-anchor="middle" class="sim-num">{o.n}</text>
+          <text x={o.x} y={o.y + 54} text-anchor="middle" class="sim-cl">{o.clients}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+  <div class="sim-ctl">
+    <p class="eyebrow">Simulation</p>
+    <h3 class="sim-h">Switch operators off.</h3>
+    <p class="body">This cluster has four operators and needs any three to sign. Take one offline for an upgrade, then try a second.</p>
+    <div class="sim-btns" data-sim-controls hidden>
+      {ops.map((o) => (
+        <button type="button" class="sim-btn" aria-pressed="true" data-toggle={o.n}>
+          <span class="sim-btn-n">{o.n}</span><span class="sim-btn-s" data-state>Online</span>
+        </button>
+      ))}
+    </div>
+    <p class="sim-status" role="status" aria-live="polite" data-status>4 online · 3 required · the validator signs</p>
+    <button type="button" class="lnk sim-reset" data-reset hidden>Bring all operators back</button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sim]').forEach((root) => {
+    const online = new Set([1, 2, 3, 4]);
+    const THRESHOLD = 3;
+    const controls = root.querySelector<HTMLElement>('[data-sim-controls]')!;
+    const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const hexLabel = root.querySelector<SVGTextElement>('[data-hex-label]')!;
+    controls.hidden = false;
+
+    const render = () => {
+      const ok = online.size >= THRESHOLD;
+      root.classList.toggle('sim-fail', !ok);
+      for (let n = 1; n <= 4; n++) {
+        const on = online.has(n);
+        root.querySelector(`[data-op="${n}"]`)?.classList.toggle('is-off', !on);
+        root.querySelector(`[data-link="${n}"]`)?.classList.toggle('is-off', !on);
+        const btn = root.querySelector<HTMLButtonElement>(`[data-toggle="${n}"]`)!;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.setAttribute('aria-label', `Operator ${n}: ${on ? 'online' : 'offline'}`);
+        btn.querySelector('[data-state]')!.textContent = on ? 'Online' : 'Offline';
+      }
+      hexLabel.textContent = ok ? 'signing' : 'missed duty';
+      status.textContent = ok
+        ? `${online.size} online · ${THRESHOLD} required · the validator signs`
+        : `${online.size} online · ${THRESHOLD} required · duties missed until an operator returns. Nothing can be slashed.`;
+      reset.hidden = online.size === 4;
+    };
+    controls.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-toggle]');
+      if (!btn) return;
+      const n = Number(btn.dataset.toggle);
+      online.has(n) ? online.delete(n) : online.add(n);
+      render();
+    });
+    reset.addEventListener('click', () => { [1, 2, 3, 4].forEach((n) => online.add(n)); render(); });
+  });
+</script>
+
+<style>
+  .sim { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; padding: clamp(20px, 4vw, 48px); background: var(--s1); border: 1px solid var(--ln); border-radius: 24px; }
+  .sim-fig { flex: 1 1 420px; min-width: 0; }
+  .sim-ctl { flex: 1 1 320px; min-width: 0; }
+  .sim-svg { display: block; width: 100%; height: auto; }
+  .sim-link { stroke: var(--sig); stroke-width: 1.5; stroke-opacity: 0.6; transition: stroke 0.2s; }
+  .sim-link.is-off { stroke: var(--am); stroke-dasharray: 4 6; stroke-opacity: 1; }
+  .sim-hex { fill: var(--s2); stroke: var(--sig); stroke-width: 2; transition: stroke 0.2s; }
+  .sim-fail .sim-hex { stroke: var(--am); stroke-dasharray: 6 5; }
+  .sim-v { font-family: var(--font); font-size: 19px; font-weight: 600; fill: var(--tx); }
+  .sim-vs { font-size: 13px; fill: var(--gt); }
+  .sim-fail .sim-vs { fill: var(--am); }
+  .sim-node { fill: var(--s2); stroke: var(--sig); stroke-width: 2; }
+  .sim-op.is-off .sim-node { stroke: var(--am); stroke-dasharray: 5 5; }
+  .sim-op.is-off .sim-num, .sim-op.is-off .sim-cl { opacity: 0.5; }
+  .sim-num { font-family: var(--font); font-size: 19px; font-weight: 600; fill: var(--tx); }
+  .sim-cl { font-family: var(--font); font-size: 16px; fill: var(--bd); }
+  .sim-h { font-size: 26px; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .sim-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
+  .sim-btns[hidden] { display: none; }
+  .sim-btn {
+    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 12px;
+    border: 1px solid var(--sig); background: transparent; color: var(--tx); font: inherit; font-size: 15px; cursor: pointer; text-align: left;
+  }
+  .sim-btn[aria-pressed='false'] { border-color: var(--am); border-style: dashed; }
+  .sim-btn-n {
+    display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid currentColor; font-weight: 600; font-size: 13px;
+  }
+  .sim-btn-s { color: var(--bd); }
+  .sim-btn[aria-pressed='false'] .sim-btn-s { color: var(--am); font-weight: 600; }
+  .sim-status { margin-top: 20px; font-family: var(--mono); font-size: 14px; color: var(--tx); min-height: 3em; }
+  .sim-fail .sim-status { color: var(--am); }
+  .sim-reset { margin-top: 8px; background: none; border: 0; padding: 0; font: inherit; font-size: 15px; cursor: pointer; min-height: 44px; }
+  @media (max-width: 560px) { .sim-cl { display: none; } }
+</style>

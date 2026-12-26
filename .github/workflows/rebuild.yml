@@ -1,0 +1,25 @@
+# Rebuilds production once a day so the build-time figures (value secured, latest posts) stay fresh.
+# Set the repository secret PAGES_DEPLOY_HOOK_URL to a Cloudflare Pages deploy hook for main.
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Pages deploy hook
+        env:
+          HOOK: ${{ secrets.PAGES_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::PAGES_DEPLOY_HOOK_URL is not set; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST --max-time 30 "$HOOK" > /dev/null

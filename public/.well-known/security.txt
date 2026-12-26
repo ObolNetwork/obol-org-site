@@ -1,0 +1,5 @@
+Canonical: https://obol.org/.well-known/security.txt
+Contact: mailto:security@obol.tech
+Expires: 2027-10-01T00:00:00Z
+Policy: https://docs.obol.org/docs/sec/bug-bounty
+Preferred-Languages: en

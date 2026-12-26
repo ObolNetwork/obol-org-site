@@ -1,0 +1,88 @@
+---
+// The Obol Stack install command with a copy button. With the brew flag on, a
+// pair of radio buttons switches between the script and Homebrew. Works without
+// JS: both commands are real, selectable text; JS only adds Copy.
+import { flags, links } from '../data/site';
+interface Props { id?: string }
+const { id = 'install' } = Astro.props;
+const methods = [
+  { key: 'script', label: 'Install script', cmd: 'curl -fsSL https://stack.obol.org | bash', src: links.stackInstall, srcLabel: 'Read the script first' },
+  ...(flags.brew ? [{ key: 'brew', label: 'Homebrew', cmd: 'brew install --cask ObolNetwork/tap/obol', src: links.brewTap, srcLabel: 'View the tap' }] : []),
+];
+---
+<div class="ib" data-install>
+  {methods.length > 1 && (
+    <fieldset class="ib-tabs">
+      <legend class="sr-only">Install method</legend>
+      {methods.map((m, i) => (
+        <label class="ib-tab">
+          <input type="radio" name={`${id}-method`} value={m.key} checked={i === 0} class:list={['ib-radio', `ib-r-${m.key}`]} />
+          <span>{m.label}</span>
+        </label>
+      ))}
+    </fieldset>
+  )}
+  {methods.map((m) => (
+    <div class:list={['ib-panel', `ib-p-${m.key}`]}>
+      <div class="ib-box">
+        <code class="ib-cmd mono"><span class="ib-dollar" aria-hidden="true">$ </span><span data-cmd>{m.cmd}</span></code>
+        <button type="button" class="btn ib-copy" data-copy hidden>Copy</button>
+      </div>
+      <p class="ib-note">macOS and Linux · needs Docker · <a href={m.src}>{m.srcLabel}</a></p>
+    </div>
+  ))}
+  <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-install]').forEach((root) => {
+    const status = root.querySelector<HTMLElement>('[data-copy-status]');
+    root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+      if (!navigator.clipboard) return;
+      btn.hidden = false;
+      btn.addEventListener('click', async () => {
+        const cmd = btn.parentElement?.querySelector('[data-cmd]')?.textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(cmd);
+          btn.textContent = 'Copied';
+          if (status) status.textContent = 'Command copied';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        } catch {
+          if (status) status.textContent = 'Copy failed. Select the command and copy it.';
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .ib { width: 100%; max-width: 640px; margin-inline: auto; text-align: left; }
+  .ib-tabs {
+    display: flex; width: fit-content; gap: 4px; margin: 0 auto 12px; padding: 4px; border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px; background: rgba(8, 7, 18, 0.6);
+  }
+  .ib-tab { position: relative; }
+  .ib-radio { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .ib-tab span {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 9px;
+    font-size: 15px; font-weight: 600; color: #cfc8e8;
+  }
+  .ib-radio:checked + span { background: #eeeafb; color: #14102a; }
+  .ib-radio:focus-visible + span { outline: 2px solid #2fe4ab; outline-offset: 2px; }
+  .ib-box {
+    display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 20px;
+    background: rgba(8, 7, 18, 0.82); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px;
+  }
+  .ib-cmd { flex: 1; min-width: 0; font-size: 16px; color: #e9e4ff; overflow-wrap: anywhere; user-select: all; }
+  .ib-dollar { color: #8d84b0; user-select: none; }
+  .ib-copy { flex: none; min-height: 44px; background: #2fe4ab; color: #04130f; font-size: 15px; }
+  .ib-note { margin-top: 12px; font-size: 14px; color: #ebe7fa; text-align: center; text-shadow: 0 1px 8px rgba(11, 10, 22, 0.9); }
+  .ib-note a { text-decoration: underline; }
+  /* Show only the selected method once radios exist. */
+  .ib:has(.ib-tabs) .ib-panel { display: none; }
+  .ib:has(.ib-r-script:checked) .ib-p-script, .ib:has(.ib-r-brew:checked) .ib-p-brew { display: block; }
+  @media (max-width: 520px) {
+    .ib-box { flex-direction: column; align-items: stretch; padding: 14px; }
+    .ib-copy { width: 100%; }
+  }
+</style>

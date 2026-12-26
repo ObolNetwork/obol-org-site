@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import { links } from '../data/site';
+
+const problems = [
+  { t: 'Downtime and slashing risk', d: 'A single operator’s outage or leaked key hits every validator it runs for you.' },
+  { t: 'Counterparty risk', d: 'Concentrating stake with a few operators concentrates your exposure to them.' },
+  { t: 'Compliance', d: 'Institutions ask how keys are generated, held and protected before they deposit.' },
+];
+const solutions = [
+  { t: 'Improved key security', d: 'Distributed key generation gives each operator a key share. No full validator key is ever created.' },
+  { t: 'Fault-tolerant validators', d: 'Distributed validators keep attesting through outages and upgrades, and outperform single-operator setups.' },
+  { t: 'OBOL token incentives', d: 'Programmatic OBOL incentives reward stake on distributed validators, supporting protocols and the Obol ecosystem.' },
+];
+---
+<Base title="Staking protocols" description="Onboard a secure, resilient and decentralised operator set with Obol distributed validators, using the Launchpad and SDK. No changes to your architecture or tokenomics.">
+  <PageHero eyebrow="Staking protocols" title="A resilient operator set, without changing your architecture." lead="Improve your protocol’s security, attract stake, and give institutions the key security they ask for. Obol distributed validators fit into the infrastructure you already run.">
+    <a class="btn btn-primary ext" href={links.contact}>Talk to us</a>
+    <a class="btn btn-ghost ext" href={links.docs}>Read the docs</a>
+  </PageHero>
+
+  <section class="band" aria-labelledby="prob-h">
+    <div class="wrap section-tight">
+      <p class="eyebrow amber">The problem</p>
+      <h2 class="h3 prob-h" id="prob-h">Key management is the weakest link in the staking stack.</h2>
+      <div class="grid-auto">
+        {problems.map((p) => <div><h3 class="t">{p.t}</h3><p class="body">{p.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="sol-h">
+    <p class="eyebrow">The solution</p>
+    <h2 class="h2 sol-h" id="sol-h">Distributed validators for every operator in your set.</h2>
+    <div class="grid-auto">
+      {solutions.map((s) => <div class="card"><h3 class="t">{s.t}</h3><p class="body">{s.d}</p></div>)}
+    </div>
+    <p class="more"><a class="lnk" href="/distributed-validators">How distributed validators work &rarr;</a></p>
+  </section>
+
+  <section class="wrap section-tight" aria-labelledby="int-h">
+    <div class="int">
+      <div>
+        <h2 class="h3" id="int-h">Integrate DVs into your protocol at scale.</h2>
+        <p class="body int-p">Obol’s tooling lets staking protocols deploy DVs at scale on their existing infrastructure. No network architecture or tokenomics changes required.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary ext" href={links.launchpad}>Obol Launchpad</a>
+        <a class="btn btn-ghost ext" href="https://docs.obol.org/sdk/index">Obol SDK</a>
+      </div>
+    </div>
+    <p class="trusted"><span class="eyebrow muted">Trusted by</span> <span>Lido</span> <span>ether.fi</span> <span>Byzantine</span></p>
+  </section>
+
+  <Cta title="Bring distributed validators to your protocol." text="Read the documentation, or talk to us to get started.">
+    <a class="btn btn-primary ext" href={links.contact}>Talk to us</a>
+    <a class="btn btn-ghost ext" href={links.docs}>Read the docs</a>
+  </Cta>
+</Base>
+
+<style>
+  .prob-h, .sol-h { margin-bottom: 32px; max-width: 760px; }
+  .t { font-size: 19px; margin-bottom: 8px; }
+  .more { margin-top: 28px; }
+  .int { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between; padding: 40px clamp(24px, 4vw, 48px); border: 1px solid var(--ln); border-radius: 24px; }
+  .int > div:first-child { max-width: 640px; }
+  .int-p { margin-top: 12px; }
+  .trusted { display: flex; flex-wrap: wrap; gap: 10px 32px; align-items: center; margin-top: 32px; color: var(--mu); font-weight: 600; font-size: 17px; }
+  .trusted .eyebrow { margin: 0; }
+</style>

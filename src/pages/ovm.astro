@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import { links } from '../data/site';
+
+const docs = 'https://docs.obol.org/learn/intro/obol-splits#obol-validator-managers';
+const code = 'https://github.com/ObolNetwork/obol-splits/blob/main/src/ovm/ObolValidatorManager.sol';
+const features = [
+  { t: 'Full flexibility, enabled by Pectra', d: 'The OVM builds on EIPs 7002, 7251 and 7685, so you can exit, consolidate and withdraw validator balances from the execution layer. Manage funds and actions through one smart contract, with no machine access required.' },
+  { t: 'Separate validator duties', d: 'Assign roles and choose which addresses can withdraw funds, receive rewards or consolidate validators, so each action is taken by the right party.' },
+  { t: 'Built for any scale', d: 'Open source, audited, and compatible with 0x01 and 0x02 validators: from a solo staker with one key to an operator running thousands.' },
+];
+const props = [
+  { t: 'Public good', d: 'The OVM is open source and audited. Anyone can deploy one.' },
+  { t: 'Composable', d: 'An L1 smart contract that developers can build on.' },
+  { t: 'Programmable', d: 'Connect your backend to automate validator actions.' },
+];
+const roles = [
+  'Fund or top up validators',
+  'Trigger a partial withdrawal or a full exit',
+  'Consolidate source validators into a target',
+  'Change the principal or rewards recipient',
+  'Send ERC-20 tokens held by the OVM to any address',
+];
+const steps = [
+  'Create a new OVM through the factory contract. Define roles and recipients.',
+  'Generate deposit keys and set your withdrawal credentials to the OVM.',
+  'Fund your validators with the OVM’s deposit() method.',
+  'Earn rewards while securing the network.',
+];
+---
+<Base title="Obol Validator Manager" description="The Obol Validator Manager is a smart contract used as a validator's withdrawal address, with role-based control over withdrawals, exits, consolidations and reward recipients.">
+  <PageHero eyebrow="Obol Validator Manager" title="Programmable staking. Your validator, your rules." lead="The Obol Validator Manager (OVM) is a smart contract deployed as your validator’s withdrawal address. Its role-based design lets you split custody, delegate validator actions, or transfer ownership.">
+    <a class="btn btn-primary ext" href={docs}>Get started</a>
+    <a class="btn btn-ghost ext" href={code}>Read the code</a>
+  </PageHero>
+
+  <section class="band" aria-labelledby="f-h">
+    <div class="wrap section-tight">
+      <h2 class="sr-only" id="f-h">What the OVM does</h2>
+      <div class="grid-auto feats">
+        {features.map((f) => <div><h3 class="t">{f.t}</h3><p class="body">{f.d}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="how-h">
+    <div class="split how">
+      <div>
+        <h2 class="h3" id="how-h">How it works</h2>
+        <ol class="steps">
+          {steps.map((s, i) => <li><span class="mono n">{String(i + 1).padStart(2, '0')}</span><span>{s}</span></li>)}
+        </ol>
+      </div>
+      <div class="card">
+        <p class="eyebrow">Roles you can assign</p>
+        <ul class="roles">{roles.map((r) => <li>{r}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section-tight" aria-labelledby="use-h">
+    <h2 class="h3" id="use-h">Use cases</h2>
+    <div class="grid-auto uses">
+      <div class="card-plain"><h3 class="t">Native DeFi collateral</h3><p class="body">The OVM can lock ETH stake as collateral for validator-backed loans, without LSTs. Stakers get liquidity and keep earning staking rewards.</p></div>
+      <div class="card-plain"><h3 class="t">Validator transfers</h3><p class="body">Transfer validator ownership without unstaking, through a marketplace or your own backend, from institutions to solo operators.</p></div>
+    </div>
+    <figure class="pull">
+      <blockquote>“As Ethereum validators become more programmable with each network upgrade, the Obol Validator Manager will enable transferability, collateralization, and structured products on ETH stake with atomicity and minimal risk surface versus existing upgradeable and oracle-dependent products.”</blockquote>
+      <figcaption>Oisin Kyne, Obol co-founder</figcaption>
+    </figure>
+    <div class="grid-auto propsg">
+      {props.map((p) => <div><h3 class="t">{p.t}</h3><p class="body">{p.d}</p></div>)}
+    </div>
+  </section>
+
+  <Cta title="Build on the OVM." text="How would you use the OVM in DeFi? Join the community and see what builders are doing with it.">
+    <a class="btn btn-primary ext" href={docs}>Read the docs</a>
+    <a class="btn btn-ghost ext" href={links.discord}>Join the Discord</a>
+  </Cta>
+</Base>
+
+<style>
+  .feats { gap: 32px; }
+  .t { font-size: 19px; margin-bottom: 8px; }
+  .how { align-items: start; }
+  .steps { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .steps li { display: flex; gap: 16px; font-size: 17px; }
+  .n { color: var(--gt); flex: none; width: 28px; }
+  .roles { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: var(--tx); }
+  .uses { margin-top: 24px; }
+  .pull { margin: 48px 0; padding: 0 0 0 0; max-width: 900px; }
+  .pull blockquote { margin: 0; font-size: clamp(20px, 2.2vw, 26px); line-height: 1.4; letter-spacing: -0.01em; }
+  .pull figcaption { margin-top: 16px; color: var(--bd); }
+  .propsg { gap: 32px; }
+</style>

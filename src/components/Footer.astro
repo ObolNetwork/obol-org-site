@@ -1,0 +1,59 @@
+---
+import Logo from './Logo.astro';
+import { footer, links } from '../data/site';
+interface Props { koHref?: string; enHref?: string; lang?: 'en' | 'ko' }
+const { lang = 'en' } = Astro.props;
+const year = new Date().getUTCFullYear();
+---
+<footer class="ftr">
+  <div class="wrap ftr-grid">
+    <div class="ftr-brand">
+      <a href="/" aria-label="Obol home" class="ftr-logo"><Logo id="ftr" height={24} /></a>
+      <p class="small">Securing and powering the Ethereum economy.</p>
+    </div>
+    {footer.map((col) => (
+      <div class="ftr-col">
+        <p class="ftr-title">{col.title}</p>
+        <ul>
+          {col.items.map((i) => <li><a href={i.href} class:list={[i.external && 'ext']}>{i.label}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <div class="wrap ftr-base">
+    <span>&copy; {year} Obol Collective</span>
+    <span class="ftr-social">
+      <a href={links.x}>X</a>
+      <a href={links.discord}>Discord</a>
+      <a href={links.github}>GitHub</a>
+      {lang === 'en' ? <a href="/kr" hreflang="ko" lang="ko">한국어</a> : <a href="/" hreflang="en" lang="en">English</a>}
+    </span>
+  </div>
+</footer>
+
+<style>
+  .ftr { border-top: 1px solid var(--ln); margin-top: 0; }
+  .ftr-grid {
+    display: grid; grid-template-columns: 1.4fr repeat(5, 1fr); gap: 32px;
+    padding-block: 56px 32px; font-size: 14px; color: var(--bd);
+  }
+  .ftr-brand { display: flex; flex-direction: column; gap: 14px; }
+  .ftr-logo { color: var(--tx); }
+  .ftr-title { margin: 0 0 12px; color: var(--tx); font-weight: 600; }
+  .ftr-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .ftr-col a { display: inline-flex; min-height: 32px; align-items: center; }
+  .ftr-col a:hover { color: var(--tx); opacity: 1; }
+  .ftr-base {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding-block: 20px 36px; font-size: 13px; color: var(--mu); border-top: 1px solid var(--ln);
+  }
+  .ftr-social { display: flex; gap: 20px; flex-wrap: wrap; }
+  .ftr-social a { min-height: 32px; display: inline-flex; align-items: center; }
+  @media (max-width: 960px) {
+    .ftr-grid { grid-template-columns: repeat(3, 1fr); }
+    .ftr-brand { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .ftr-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

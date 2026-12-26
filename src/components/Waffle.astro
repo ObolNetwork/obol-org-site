@@ -1,0 +1,55 @@
+---
+// 200 squares of 1,000 ETH each (a 200,000 ETH stake), with the loss drawn to
+// scale on top. A partial square is drawn as a smaller square of equal area.
+// `magnify` adds an enlarged copy of the first square, for losses too small to see.
+interface Props { loss: number; tone: 'loss' | 'safe'; label: string; magnify?: string }
+const { loss, tone, label, magnify } = Astro.props;
+const PER = 1000, COLS = 20, ROWS = 10, S = 20, G = 3;
+const full = Math.floor(loss / PER);
+const part = loss / PER - full;
+const cells: { x: number; y: number; side: number }[] = [];
+for (let i = 0; i < full; i++) cells.push({ x: (i % COLS) * (S + G), y: Math.floor(i / COLS) * (S + G), side: S });
+if (part > 0) {
+  const side = Math.sqrt(part) * S;
+  const i = full;
+  const x = (i % COLS) * (S + G) + (S - side) / 2;
+  const y = Math.floor(i / COLS) * (S + G) + (S - side) / 2;
+  cells.push({ x, y, side });
+}
+const W = COLS * (S + G) - G, H = ROWS * (S + G) - G;
+const pid = `wf-${tone}-${Math.round(loss)}`;
+// Magnifier: the first square drawn at 5x.
+const M = 100;
+const partSideM = Math.sqrt(Math.min(loss, PER) / PER) * M;
+---
+<div class:list={['wf', `wf-${tone}`]}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} class="wf-svg">
+    <defs>
+      <pattern id={pid} width={S + G} height={S + G} patternUnits="userSpaceOnUse">
+        <rect width={S} height={S} rx="2" class="wf-cell" />
+      </pattern>
+    </defs>
+    <rect width={W + G} height={H + G} fill={`url(#${pid})`} />
+    {cells.map((c) => <rect x={c.x.toFixed(2)} y={c.y.toFixed(2)} width={c.side.toFixed(2)} height={c.side.toFixed(2)} rx={c.side >= S ? 2 : 0} class="wf-loss" />)}
+  </svg>
+  {magnify && (
+    <div class="wf-mag">
+      <svg viewBox={`0 0 ${M} ${M}`} class="wf-mag-svg" aria-hidden="true">
+        <rect width={M} height={M} rx="6" class="wf-cell" />
+        <rect x={((M - partSideM) / 2).toFixed(2)} y={((M - partSideM) / 2).toFixed(2)} width={Math.max(partSideM, 1).toFixed(2)} height={Math.max(partSideM, 1).toFixed(2)} class="wf-loss" />
+      </svg>
+      <p class="wf-mag-l">{magnify}</p>
+    </div>
+  )}
+</div>
+
+<style>
+  .wf { display: flex; flex-direction: column; gap: 14px; }
+  .wf-svg { display: block; width: 100%; height: auto; }
+  .wf-cell { fill: var(--s2); }
+  .wf-loss { fill: var(--am); }
+  .wf-safe .wf-loss { fill: var(--gt); }
+  .wf-mag { display: flex; align-items: center; gap: 14px; }
+  .wf-mag-svg { width: 72px; height: 72px; flex: none; border: 1px dashed var(--bd); border-radius: 8px; padding: 4px; }
+  .wf-mag-l { font-size: 14px; color: var(--bd); line-height: 1.45; }
+</style>

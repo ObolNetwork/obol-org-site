@@ -1,0 +1,266 @@
+---
+import Base from '../layouts/Base.astro';
+import ClusterAnimation from '../components/ClusterAnimation.astro';
+import OneStack from '../components/OneStack.astro';
+import PqSection from '../components/PqSection.astro';
+import StackPanel from '../components/StackPanel.astro';
+import { links, audits } from '../data/site';
+import { getStats, formatEth, formatDate } from '../data/stats';
+import { getPosts } from '../data/blog';
+
+const stats = await getStats();
+const posts = await getPosts();
+---
+<Base
+  title="Obol"
+  description="Obol builds infrastructure with no single point of failure: distributed validators that keep Ethereum stake online, and the Obol Stack for running Ethereum nodes and the agents that use them."
+  alternate={{ ko: '/kr' }}
+>
+  <!-- Hero -->
+  <section class="wrap hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Distributed Validators · Obol Stack</p>
+      <h1 class="h1">Securing and powering the Ethereum economy.</h1>
+      <p class="lead hero-lead">Obol builds infrastructure with no single point of failure. Distributed validators keep stake online when an operator goes down. The Obol Stack lets anyone run Ethereum infrastructure, and the agents that use it.</p>
+      <div class="actions hero-actions">
+        <a class="btn btn-primary" href="/distributed-validators">Run a distributed validator</a>
+        <a class="btn btn-ghost" href="/stack"><span class="mono prompt" aria-hidden="true">$</span> Install the Obol Stack</a>
+      </div>
+      <p class="hero-anchor small"><a href="#trust" class="lnk">Audits and SOC 2 Type 1</a></p>
+    </div>
+    <div class="hero-fig"><ClusterAnimation /></div>
+  </section>
+
+  <!-- Proof strip -->
+  <section class="band" aria-label="Obol at a glance">
+    <div class="wrap proof">
+      <div class="stat">
+        <p class="stat-n num">{formatEth(stats.ethStaked)} <span class="stat-unit">ETH</span></p>
+        <p class="stat-l">Value secured by Obol distributed validators</p>
+        <p class="stat-src">Obol API · {formatDate(stats.asOf)} · <a class="lnk ext" href={links.defillama} target="_blank" rel="noopener">Compare on DefiLlama</a></p>
+      </div>
+      <div class="stat">
+        <p class="stat-n">SOC 2 <span class="stat-unit">Type 1</span></p>
+        <p class="stat-l">Controls and policies reviewed by an independent auditor</p>
+        <p class="stat-src"><a class="lnk ext" href={links.trust}>Trust Center</a></p>
+      </div>
+      <div class="stat">
+        <p class="stat-n">Audited</p>
+        <p class="stat-l">Charon reviewed by {audits.map((a) => a.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}</p>
+        <p class="stat-src"><a class="lnk" href="#trust">See the reports</a></p>
+      </div>
+      <div class="stat">
+        <p class="stat-n">Zero <span class="stat-unit">slashings</span></p>
+        <p class="stat-l">No Obol distributed validator has been slashed on mainnet</p>
+      </div>
+    </div>
+    <div class="wrap partners">
+      <span class="eyebrow muted partners-l">Trusted by</span>
+      <ul class="partners-list">
+        <li>Lido</li><li>Bitcoin Suisse</li><li>Liquid Collective</li><li>ether.fi</li><li>Blockdaemon</li><li>DSRV</li><li>Pantera</li><li>Archetype</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Secure -->
+  <section class="wrap section secure">
+    <p class="eyebrow">Secure · Distributed Validators</p>
+    <div class="secure-head">
+      <h2 class="h2">No single machine, key, client or operator can take your validator down.</h2>
+      <p class="body secure-p">A distributed validator runs one Ethereum validator across a cluster of independent nodes. Its key is generated in pieces and never exists whole. In a cluster of four, any three can sign together, so one node can fail, or be compromised, and the validator keeps attesting.</p>
+    </div>
+    <div class="grid-auto secure-cards">
+      <div class="card">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="icon" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><circle cx="12" cy="12" r="3" /></svg>
+        <h3 class="card-h">Fault tolerant</h3>
+        <p class="body">Up to a third of a cluster can go offline for upgrades, outages or bad client releases without missing duties.</p>
+      </div>
+      <div class="card">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="icon" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+        <h3 class="card-h">No whole key, anywhere</h3>
+        <p class="body">Distributed key generation means a single leaked machine or insider cannot sign a slashable message.</p>
+      </div>
+      <div class="card">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="icon" aria-hidden="true"><circle cx="7" cy="7" r="3" /><circle cx="17" cy="7" r="3" /><circle cx="7" cy="17" r="3" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>
+        <h3 class="card-h">Client diversity built in</h3>
+        <p class="body">Each node can run a different consensus and execution client, so one client bug cannot take the validator with it.</p>
+      </div>
+    </div>
+    <p class="more"><a class="lnk" href="/distributed-validators">How distributed validators work &rarr;</a></p>
+  </section>
+
+  <!-- Ways in -->
+  <section class="wrap ways">
+    <h2 class="ways-h">Built for everyone who stakes</h2>
+    <div class="grid-auto">
+      <a class="way" href="/institutions">
+        <span class="eyebrow">Institutions</span>
+        <span class="way-t">Staking infrastructure your risk team can sign off on.</span>
+        <span class="way-l">SOC 2 Type 1, audits, primer &rarr;</span>
+      </a>
+      <a class="way" href="/staking-protocols">
+        <span class="eyebrow">Staking protocols</span>
+        <span class="way-t">A resilient operator set, without changing your architecture.</span>
+        <span class="way-l">Launchpad and SDK &rarr;</span>
+      </a>
+      <a class="way" href="/operators">
+        <span class="eyebrow">Operators and home stakers</span>
+        <span class="way-t">Run a DV solo, with a squad, or across a professional fleet.</span>
+        <span class="way-l">Squad staking, Techne, docs &rarr;</span>
+      </a>
+      <a class="way way-eth" href="/stakers">
+        <span class="eyebrow amber">ETH holders</span>
+        <span class="way-t">One leaked key can cost a split stake thousands of ETH. Is yours Stage 1?</span>
+        <span class="way-l">What one failure costs &rarr;</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Power: Obol Stack -->
+  <StackPanel />
+
+  <!-- One stack -->
+  <section class="wrap section">
+    <div class="split">
+      <div>
+        <p class="eyebrow">One stack</p>
+        <h2 class="h3">Run your part of a distributed validator next to your agents.</h2>
+        <p class="body one-p">The Obol Stack runs a DV node too. The machine that helps secure Ethereum can also serve the apps built on it, while the cluster it signs with spans other operators' machines.</p>
+      </div>
+      <div><OneStack /></div>
+    </div>
+  </section>
+
+  <!-- Trust -->
+  <section class="band" id="trust">
+    <div class="wrap section-tight">
+      <h2 class="h3 trust-h">Audited, certified and open source.</h2>
+      <div class="trust-grid">
+        <div>
+          <h3 class="trust-t">SOC 2 Type 1</h3>
+          <p class="body">Controls and policies reviewed by an independent auditor.</p>
+          <a class="lnk ext" href={links.trust}>trust.obol.org</a>
+        </div>
+        <div>
+          <h3 class="trust-t">Independently audited</h3>
+          <p class="body">Charon reviewed by Sigma Prime, Quantstamp and Trail of Bits, with a published threat model.</p>
+          <ul class="trust-list">
+            {audits.map((a) => <li><a class="lnk" href={a.href}>{a.name}{a.note && ` (${a.note})`}</a></li>)}
+            <li><a class="lnk" href="/charon_threat_model.pdf">Threat model</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="trust-t">Open source</h3>
+          <p class="body">Charon, the contracts and the deployment tooling are open source.</p>
+          <a class="lnk ext" href={links.github}>GitHub</a>
+        </div>
+        <div>
+          <h3 class="trust-t">No trackers here</h3>
+          <p class="body">This site loads no third-party scripts and runs under a strict content security policy.</p>
+          <a class="lnk" href="/.well-known/security.txt">Report a vulnerability</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Post-quantum -->
+  <PqSection />
+
+  <!-- Latest -->
+  <section class="wrap section latest">
+    <div class="latest-head">
+      <h2 class="ways-h">Latest</h2>
+      <a class="lnk ext" href={links.blog}>All posts</a>
+    </div>
+    <div class="grid-auto">
+      {posts.map((p, i) => (
+        <a class="post" href={p.href}>
+          <span class:list={['post-art', `post-art-${i}`]} aria-hidden="true"></span>
+          <span class="post-body">
+            <span class="post-date mono">{formatDate(p.date)}</span>
+            <span class="post-t">{p.title}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="wrap cta-wrap">
+    <div class="cta">
+      <h2 class="h3">Stake without a single point of failure.</h2>
+      <div class="actions">
+        <a class="btn btn-primary" href={links.launchpad}>Launch a DV</a>
+        <a class="btn btn-ghost ext" href={links.docs}>Read the docs</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding-block: 88px 72px; }
+  .hero-copy { flex: 1 1 480px; min-width: 0; }
+  .hero-fig { flex: 1 1 440px; min-width: 0; }
+  .hero-lead { margin-top: 28px; max-width: 560px; }
+  .hero-actions { margin-top: 36px; }
+  .hero-anchor { margin-top: 20px; }
+  .prompt { color: var(--gt); }
+  @media (max-width: 640px) { .hero { padding-block: 48px 56px; gap: 36px; } }
+
+  .proof { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px 40px; padding-block: 40px 28px; }
+  .stat-n { font-size: clamp(34px, 3.4vw, 44px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+  .stat-unit { font-size: 0.55em; letter-spacing: 0; color: var(--bd); font-weight: 500; }
+  .stat-l { margin-top: 8px; font-size: 15px; color: var(--tx); }
+  .stat-src { margin-top: 6px; font-size: 13px; color: var(--mu); }
+  .partners { display: flex; flex-wrap: wrap; gap: 12px 36px; align-items: center; padding-block: 8px 36px; }
+  .partners-l { margin: 0; }
+  .partners-list { display: flex; flex-wrap: wrap; gap: 10px 32px; list-style: none; margin: 0; padding: 0; color: var(--mu); font-weight: 600; font-size: 17px; }
+
+  .secure-head { display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: end; }
+  .secure-head .h2 { flex: 1 1 520px; }
+  .secure-p { flex: 1 1 380px; font-size: 18px; }
+  .secure-cards { margin-top: 56px; }
+  .icon { stroke: var(--gt); stroke-width: 1.8; }
+  .card-h { margin: 18px 0 8px; font-size: 20px; }
+  .more { margin-top: 28px; }
+
+  .ways { padding-block: 0 104px; }
+  .ways-h { font-size: 28px; letter-spacing: -0.02em; margin-bottom: 28px; }
+  .way { display: flex; flex-direction: column; gap: 10px; min-height: 196px; padding: 26px; border: 1px solid var(--ln); border-radius: var(--radius); }
+  .way:hover { border-color: var(--gt); opacity: 1; }
+  .way .eyebrow { margin: 0; font-size: 12px; }
+  .way-t { font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .way-l { margin-top: auto; color: var(--bd); font-size: 15px; }
+  .way-eth { background: var(--s1); }
+  .way-eth:hover { border-color: var(--am); }
+
+  .one-p { margin-top: 20px; font-size: 18px; }
+
+  .trust-h { margin-bottom: 40px; }
+  .trust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+  .trust-grid .body { margin-bottom: 12px; }
+  .trust-t { font-size: 18px; margin-bottom: 8px; }
+  .trust-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+  .latest-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .post { display: flex; flex-direction: column; border: 1px solid var(--ln); border-radius: var(--radius); overflow: hidden; }
+  .post:hover { border-color: var(--gt); opacity: 1; }
+  .post-art { display: block; height: 132px; background: linear-gradient(135deg, var(--s2), var(--s1)); position: relative; }
+  .post-art::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--sig) 40%, transparent) 1px, transparent 0);
+    background-size: 18px 18px; opacity: 0.5;
+  }
+  .post-art-1 { background: linear-gradient(135deg, #1b1438, #0f2a30); }
+  .post-art-2 { background: linear-gradient(135deg, var(--s1), var(--s2)); }
+  .post-body { display: flex; flex-direction: column; gap: 8px; padding: 22px; }
+  .post-date { font-size: 12px; color: var(--mu); text-transform: uppercase; letter-spacing: 0.1em; }
+  .post-t { font-size: 18px; font-weight: 600; line-height: 1.35; }
+
+  .cta-wrap { padding-bottom: 96px; }
+  .cta {
+    display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between;
+    padding: 56px clamp(24px, 5vw, 64px); border: 1px solid var(--ln); border-radius: 24px; background: var(--s1);
+  }
+  .cta .h3 { max-width: 640px; }
+</style>

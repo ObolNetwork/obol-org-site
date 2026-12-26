@@ -1,0 +1,163 @@
+---
+// Hero diagram: one validator run by four operators on different client pairs.
+// Each round, signature shares travel to the validator; three of four complete
+// a signature. Operator 4 then goes offline and the validator keeps signing.
+// CSS only (keyframes in cluster-anim.css). With reduced motion, it shows the
+// still frame: operator 4 offline, threshold met.
+import './cluster-anim.css';
+interface Props { lang?: 'en' | 'ko' }
+const { lang = 'en' } = Astro.props;
+const t = lang === 'ko'
+  ? {
+      label: '애니메이션 다이어그램: 네 운영자가 하나의 검증자를 운영합니다. 운영자 4가 오프라인이 되어도 셋이 서명하여 검증자는 계속 작동합니다.',
+      validator: '검증자', needs: '4개 중 3개 서명 필요', offline: '오프라인',
+      online: '검증자 온라인', all: '4/4 운영자 온라인 · 3개 필요', three: '3/4 서명 · 임계값 충족',
+    }
+  : {
+      label: 'Animated diagram: four operators run one validator. Operator 4 goes offline and the other three still sign, so the validator keeps working.',
+      validator: 'Validator', needs: '3 of 4 to sign', offline: 'Offline',
+      online: 'Validator online', all: '4 of 4 operators online · 3 required', three: '3 of 4 signing · threshold met',
+    };
+const ops = [
+  { n: 1, x: 90, y: 90, clients: 'Lighthouse · Geth' },
+  { n: 2, x: 470, y: 90, clients: 'Teku · Nethermind' },
+  { n: 3, x: 90, y: 390, clients: 'Lodestar · Besu' },
+  { n: 4, x: 470, y: 390, clients: 'Nimbus · Reth' },
+];
+---
+<figure class="ca">
+  <svg viewBox="0 0 560 480" role="img" aria-label={t.label} class="ca-svg">
+    <defs>
+      <pattern id="ca-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+        <path d="M28 0H0V28" fill="none" class="ca-gridline" />
+      </pattern>
+    </defs>
+    <rect width="560" height="480" fill="url(#ca-grid)" />
+
+    <g class="ca-links">
+      <line x1="90" y1="90" x2="280" y2="240" />
+      <line x1="470" y1="90" x2="280" y2="240" />
+      <line x1="90" y1="390" x2="280" y2="240" />
+      <line x1="470" y1="390" x2="280" y2="240" class="ca-on" />
+    </g>
+    <line x1="470" y1="390" x2="280" y2="240" class="ca-link-off ca-off" />
+
+    <circle r="6" class="ca-pulse ca-p1" />
+    <circle r="6" class="ca-pulse ca-p2" />
+    <circle r="6" class="ca-pulse ca-p3" />
+    <circle r="6" class="ca-pulse ca-p4" />
+
+    <circle cx="280" cy="240" r="62" class="ca-ring" />
+    <path d="M280 172l60 34v68l-60 34-60-34v-68z" class="ca-hex" />
+    <text x="280" y="232" text-anchor="middle" class="ca-vlabel">{t.validator}</text>
+    <text x="280" y="254" text-anchor="middle" class="ca-vsub">{t.needs}</text>
+    <g class="ca-ticks">
+      <circle cx="260" cy="276" r="6" /><circle cx="280" cy="276" r="6" /><circle cx="300" cy="276" r="6" />
+    </g>
+    <g class="ca-ticks-lit">
+      <circle cx="260" cy="276" r="6" class="ca-t1" /><circle cx="280" cy="276" r="6" class="ca-t2" /><circle cx="300" cy="276" r="6" class="ca-t3" />
+    </g>
+
+    {ops.map((o) => (
+      <g class:list={['ca-op', o.n === 4 && 'ca-op4']}>
+        {o.n === 4 ? (
+          <>
+            <circle cx={o.x} cy={o.y} r="30" class="ca-node ca-on" />
+            <circle cx={o.x} cy={o.y} r="30" class="ca-node-off ca-off" />
+          </>
+        ) : (
+          <circle cx={o.x} cy={o.y} r="30" class="ca-node" />
+        )}
+        <text x={o.x} y={o.y + 6} text-anchor="middle" class="ca-num">{o.n}</text>
+        <text x={o.x} y={o.y + 54} text-anchor="middle" class:list={['ca-clients', o.n === 4 && 'ca-on']}>{o.clients}</text>
+        {o.n === 4 && <text x={o.x} y={o.y + 54} text-anchor="middle" class="ca-clients ca-offlabel ca-off">{t.offline}</text>}
+      </g>
+    ))}
+  </svg>
+
+  <ul class="ca-key" aria-hidden="true">
+    {ops.map((o) => <li class:list={[o.n === 4 && 'ca-key4']}><span class="ca-keynum">{o.n}</span>{o.clients}</li>)}
+  </ul>
+
+  <figcaption class="ca-cap">
+    <span class="ca-status"><span class="ca-dot" aria-hidden="true"></span>{t.online}</span>
+    <span class="ca-state mono">
+      <span class="ca-on">{t.all}</span>
+      <span class="ca-off">{t.three}</span>
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .ca {
+    margin: 0;
+    background: var(--s1);
+    border: 1px solid var(--ln);
+    border-radius: 20px;
+    padding: 20px 20px 16px;
+  }
+  .ca-svg { display: block; width: 100%; height: auto; }
+  .ca-gridline { stroke: var(--ln); stroke-width: 0.6; }
+  .ca-links line { stroke: var(--sig); stroke-width: 1.5; stroke-opacity: 0.5; }
+  .ca-link-off { stroke: var(--am); stroke-width: 1.5; stroke-dasharray: 4 6; }
+  .ca-pulse { fill: var(--sig); opacity: 0; }
+  .ca-ring { fill: none; stroke: var(--sig); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .ca-hex { fill: var(--s2); stroke: var(--sig); stroke-width: 2; }
+  .ca-vlabel { font-family: var(--font); font-size: 19px; font-weight: 600; fill: var(--tx); }
+  .ca-vsub { font-family: var(--mono); font-size: 12.5px; fill: var(--bd); }
+  .ca-ticks circle { fill: none; stroke: var(--sig); stroke-width: 1.5; }
+  .ca-ticks-lit circle { fill: var(--sig); }
+  .ca-node { fill: var(--s2); stroke: var(--sig); stroke-width: 2; }
+  .ca-node-off { fill: var(--s2); stroke: var(--am); stroke-width: 2; stroke-dasharray: 5 5; }
+  .ca-num { font-family: var(--font); font-size: 19px; font-weight: 600; fill: var(--tx); }
+  .ca-clients { font-family: var(--font); font-size: 16px; fill: var(--bd); }
+  .ca-offlabel { fill: var(--am); font-weight: 600; }
+
+  /* Still frame (also the reduced-motion view): operator 4 offline, threshold met. */
+  .ca-on { opacity: 0; }
+  .ca-off { opacity: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ca-p1, .ca-p2, .ca-p3, .ca-p4, .ca-t1, .ca-t2, .ca-t3, .ca-ring, .ca-on, .ca-off {
+      animation-duration: 12s;
+      animation-iteration-count: infinite;
+      animation-timing-function: linear;
+    }
+    .ca-p1 { animation-name: ca-p1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    .ca-p2 { animation-name: ca-p2; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    .ca-p3 { animation-name: ca-p3; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    .ca-p4 { animation-name: ca-p4; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    .ca-t1 { animation-name: ca-t1; }
+    .ca-t2 { animation-name: ca-t2; }
+    .ca-t3 { animation-name: ca-t3; }
+    .ca-ring { animation-name: ca-ring; animation-timing-function: ease-out; }
+    .ca-on { animation-name: ca-online; }
+    .ca-off { animation-name: ca-offline; }
+  }
+
+  .ca-key { display: none; }
+  .ca-cap {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap;
+    margin-top: 8px; padding: 14px 6px 0; border-top: 1px solid var(--ln); font-size: 14px;
+  }
+  .ca-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .ca-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sig); }
+  .ca-state { display: grid; color: var(--bd); }
+  .ca-state > * { grid-area: 1 / 1; }
+
+  /* On narrow screens the SVG labels get too small: show them as an HTML key instead. */
+  @media (max-width: 560px) {
+    .ca { padding: 14px 14px 12px; }
+    .ca-clients { display: none; }
+    .ca-key {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; list-style: none;
+      margin: 10px 0 0; padding: 0; font-size: 13px; color: var(--bd);
+    }
+    .ca-key li { display: flex; align-items: center; gap: 8px; }
+    .ca-keynum {
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+      width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--sig);
+      font-size: 11px; font-weight: 600; color: var(--tx);
+    }
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'en' | 'ko';
+  header?: 'default' | 'stack';
+  image?: string;
+  alternate?: { ko?: string; en?: string };
+  bodyClass?: string;
+}
+const { title, description, lang = 'en', header = 'default', image = '/assets/og-image-v2.png', alternate, bodyClass } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site);
+const ogImage = new URL(image, Astro.site);
+const fullTitle = title === 'Obol' ? 'Obol: securing and powering the Ethereum economy' : `${title} | Obol`;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternate?.ko && <link rel="alternate" hreflang="ko" href={new URL(alternate.ko, Astro.site)} />}
+    {alternate?.en && <link rel="alternate" hreflang="en" href={new URL(alternate.en, Astro.site)} />}
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#091011" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Obol" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@Obol_Collective" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">{lang === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}</a>
+    <Header current={Astro.url.pathname} variant={header} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

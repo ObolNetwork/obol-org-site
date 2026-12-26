@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import { links } from '../data/site';
+
+// Copy ported from the live obol.org/obol-token page. Legal reviews it before production:
+// keep claims and wording as the source states them.
+const pillars = [
+  { n: 1, t: 'Distributed Validator Adoption', d: 'As adoption increases, Obol’s role in the staking ecosystem grows, and Ethereum’s security and decentralization improves.' },
+  { n: 2, t: 'Economic Capacity at Scale', d: 'As more ETH is secured by Distributed Validators, Obol’s fee-generating capacity expands, supporting the ecosystem’s long-term sustainability.' },
+  { n: 3, t: 'Protocol Owned Liquidity and Improved Market Structure', d: 'Protocol Owned Liquidity enhances onchain depths and improves execution, while reducing dependence on external actors. In turn, this improves market health.' },
+  { n: 4, t: 'Long-Term Alignment and Stewardship', d: 'The OBOL token functions as the ecosystem’s coordination and alignment mechanism within the Obol Economic Engine.' },
+];
+---
+<Base title="OBOL token" description="The OBOL token is the Schelling Point of the Obol ecosystem. OBOL uses programmatic incentives to reward TVL: Distributed Validator users earn OBOL in addition to staking rewards.">
+  <section class="wrap hero">
+    <p class="eyebrow">OBOL token</p>
+    <h1 class="h1 hero-h">The OBOL token is the Schelling Point of the Obol ecosystem.</h1>
+  </section>
+
+  <section class="band" aria-labelledby="engine-h">
+    <div class="wrap section-tight">
+      <h2 class="h3" id="engine-h">The Obol Economic Engine</h2>
+      <div class="engine-copy">
+        <p class="lead">OBOL uses programmatic incentives to reward TVL. Distributed Validator users earn OBOL in addition to staking rewards, anchoring the ecosystem’s long-term health to protocol growth.</p>
+        <p class="body">The Obol Economic Engine aligns the protocol’s economic layer with the growing adoption of Distributed Validators. The system is designed to establish a strong foundation for the protocol and OBOL plays a key role in it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="pillars-h">
+    <h2 class="h3" id="pillars-h">Four pillars</h2>
+    <ol class="pillars">
+      {pillars.map((p) => (
+        <li class="card pillar">
+          <span class="pillar-n mono">Pillar {p.n}</span>
+          <h3 class="pillar-t">{p.t}</h3>
+          <p class="body">{p.d}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="actions more">
+      <a class="btn btn-ghost ext" href={`${links.blog}/economic-engine/`}>Learn more</a>
+    </div>
+  </section>
+
+  <section class="wrap cta-wrap">
+    <div class="cta">
+      <div>
+        <h2 class="h3">OBOL incentives</h2>
+        <p class="body cta-p">Earn OBOL Tokens for staking on Distributed Validators.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="/incentives">About the incentives</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: 96px 72px; }
+  .hero-h { max-width: 1000px; }
+  .engine-copy { margin-top: 24px; display: flex; flex-direction: column; gap: 18px; max-width: 760px; }
+  .pillars { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .pillar { display: flex; flex-direction: column; gap: 10px; border-top: 2px solid var(--gt); }
+  .pillar-n { font-size: 13px; color: var(--gt); }
+  .pillar-t { font-size: 19px; line-height: 1.3; }
+  .more { margin-top: 32px; }
+  .cta-wrap { padding-bottom: 96px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between; padding: 56px clamp(24px, 5vw, 64px); border: 1px solid var(--ln); border-radius: 24px; background: var(--s1); }
+  .cta-p { margin-top: 12px; }
+  @media (max-width: 640px) {
+    .hero { padding-block: 64px 48px; }
+  }
+</style>
