@@ -24,6 +24,7 @@ latest posts from the blog's RSS feed. Each falls back to a stored value if the 
 |---|---|
 | `OBOL_SITE_OFFLINE=true` | Don't fetch; use the stored figures and posts |
 | `OBOL_SITE_BREW=true` | Show the Homebrew install option on /stack |
+| `OBOL_SITE_NOINDEX=true` | Staging: send `X-Robots-Tag: noindex` everywhere and disallow all in `robots.txt` |
 
 ## Security
 
