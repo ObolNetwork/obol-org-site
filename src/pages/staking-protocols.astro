@@ -15,7 +15,7 @@ const solutions = [
   { t: 'OBOL token incentives', d: 'Programmatic OBOL incentives reward stake on distributed validators, supporting protocols and the Obol ecosystem.' },
 ];
 ---
-<Base title="Staking protocols" description="Onboard a secure, resilient and decentralised operator set with Obol distributed validators, using the Launchpad and SDK. No changes to your architecture or tokenomics.">
+<Base title="Staking protocols" description="Onboard a resilient, decentralised operator set with Obol distributed validators, using the Launchpad and SDK, without changing your architecture.">
   <PageHero eyebrow="Staking protocols" title="A resilient operator set, without changing your architecture." lead="Improve your protocol’s security, attract stake, and give institutions the key security they ask for. Obol distributed validators fit into the infrastructure you already run.">
     <a class="btn btn-primary ext" href={links.contact}>Talk to us</a>
     <a class="btn btn-ghost ext" href={links.docs}>Read the docs</a>
@@ -45,10 +45,11 @@ const solutions = [
       <div>
         <h2 class="h3" id="int-h">Integrate DVs into your protocol at scale.</h2>
         <p class="body int-p">Obol’s tooling lets staking protocols deploy DVs at scale on their existing infrastructure. No network architecture or tokenomics changes required.</p>
+        <p class="body int-p">Building on Lido V3? Start with the <a class="lnk ext" href={`${links.docs}/run-a-dv/integrations/lido-v3-stvault-integration-kit`}>Lido stVaults integration kit</a>.</p>
       </div>
       <div class="actions">
         <a class="btn btn-primary ext" href={links.launchpad}>Obol Launchpad</a>
-        <a class="btn btn-ghost ext" href="https://docs.obol.org/sdk/index">Obol SDK</a>
+        <a class="btn btn-ghost ext" href={links.sdk}>Obol SDK</a>
       </div>
     </div>
     <p class="trusted"><span class="eyebrow muted">Trusted by</span> <span>Lido</span> <span>ether.fi</span> <span>Byzantine</span></p>

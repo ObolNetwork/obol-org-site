@@ -6,7 +6,7 @@ import { links } from '../data/site';
 // present tense. Legal reviews it before production: keep dates, numbers and claims as the source
 // states them. Note the body says weekly claims start May 12th, 2025, and the FAQ says rewards
 // begin accruing on March 24, 2025. Both are kept as written pending a decision.
-const incentivesDocs = `${links.docs}/learn/intro/obol-incentives`;
+const incentivesDocs = `${links.docs}/learn/readme/obol-incentives`;
 const steps = [
   { t: 'Stake on DVs', d: 'Stake on Obol DVs, via a partner protocol or on your own hardware.' },
   { t: 'Earn OBOL', d: 'As you earn staking rewards, you’ll also earn OBOL Tokens.' },
@@ -85,7 +85,7 @@ const faq = [
         ))}
       </div>
       <div class="actions more">
-        <a class="btn btn-ghost ext" href={`${links.docs}/community-and-governance/governance/obol-token`}>Learn more</a>
+        <a class="btn btn-ghost ext" href={`${links.docs}/community-and-governance/obol-token`}>About the OBOL token</a>
       </div>
     </div>
   </section>
@@ -123,7 +123,7 @@ const faq = [
         <summary>How are OBOL incentives tracked and claimed?</summary>
         <div class="faq-a">
           <p class="body">Incentives are tracked off-chain and calculated daily based on validator rewards.</p>
-          <p class="body">If you are running your own validator, the <a class="lnk ext" href={links.launchpad}>Obol DV Launchpad</a> is where you can claim rewards.</p>
+          <p class="body">If you are running your own validator, the <a class="lnk ext" href={links.launchpad}>Obol DV Launchpad</a> is where you can <a class="lnk ext" href={`${links.launchpad}/positions/`}>claim rewards</a>.</p>
           <p class="body">If you are staking with a partner protocol, the partner’s UI or the DV Launchpad is where you will claim rewards.</p>
           <p class="body">If you have specific questions about the incentive program or require more detail, please read the <a class="lnk ext" href={incentivesDocs}>official docs</a>.</p>
         </div>

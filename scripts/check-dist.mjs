@@ -20,13 +20,19 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => {
 const files = walk(dist);
 const html = files.filter((f) => f.endsWith('.html'));
 
+const sitemapLocs = new Set([...(existsSync(join(dist, 'sitemap.xml')) ? readFileSync(join(dist, 'sitemap.xml'), 'utf8') : '').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
 for (const file of html) {
   const rel = relative(dist, file);
   const s = readFileSync(file, 'utf8');
   const fail = (msg) => errors.push(`${rel}: ${msg}`);
   for (const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const attrs = m[1];
-    if (/type=["']application\/ld\+json["']/i.test(attrs)) { fail('JSON-LD script (needs a CSP hash)'); continue; }
+    // JSON-LD is a data block: browsers never run it, so script-src and Trusted Types don't apply.
+    if (/type=["']application\/ld\+json["']/i.test(attrs)) {
+      if (/\bsrc=/i.test(attrs)) fail('JSON-LD with src (crawlers ignore it)');
+      try { JSON.parse(m[2]); } catch { fail('JSON-LD does not parse'); }
+      continue;
+    }
     if (!/\bsrc=/i.test(attrs) || m[2].trim()) fail(`inline <script>: ${m[0].slice(0, 80)}`);
     const src = attrs.match(/\bsrc=["']([^"']+)/i)?.[1] ?? '';
     if (/^(https?:)?\/\//i.test(src)) fail(`third-party script: ${src}`);
@@ -43,6 +49,10 @@ for (const file of html) {
   }
   if (/discord\.gg\//i.test(s)) fail('links discord.gg (phishing vanity URL); use https://discord.obol.org');
   if (!/<title>[^<]+<\/title>/.test(s)) fail('missing <title>');
+  const canon = s.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  if (rel === '404.html') { if (canon || !/<meta name="robots" content="noindex"/.test(s)) fail('404 must be noindex without a canonical'); }
+  else if (!canon) fail('missing canonical');
+  else if (!sitemapLocs.has(canon)) fail(`canonical ${canon} is not in sitemap.xml`);
 }
 
 // llms.txt, llms-full.txt and skill.md are edited often on main: check they exist, not their bytes.

@@ -10,6 +10,9 @@ export const links = {
   trust: 'https://trust.obol.org',
   discord: 'https://discord.obol.org',
   x: 'https://x.com/Obol_Collective',
+  linkedin: 'https://www.linkedin.com/company/obol-labs/',
+  youtube: 'https://www.youtube.com/@ObolCollective',
+  sdk: 'https://docs.obol.org/advanced-and-troubleshooting/advanced/create-a-dv-using-the-sdk',
   contact: 'https://tsyqz.share.hsforms.com/2Bo-ilmRKSP-Uqhw2CVHNHw',
   careers: 'https://dvlabs.tech/Job-Opportunities',
   defillama: 'https://defillama.com/protocol/obol',
@@ -83,7 +86,9 @@ export const footer: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Docs', href: links.docs, external: true },
       { label: 'GitHub', href: links.github, external: true },
+      { label: 'SDK', href: links.sdk, external: true },
       { label: 'Agent skills', href: '/skill.md' },
+      { label: 'llms.txt', href: '/llms.txt' },
       { label: 'Status', href: links.status, external: true },
     ],
   },
@@ -104,7 +109,7 @@ export const footer: { title: string; items: NavItem[] }[] = [
       { label: 'Threat model', href: '/charon_threat_model.pdf' },
       { label: 'Privacy', href: '/privacy-policy' },
       { label: 'Terms', href: '/terms.pdf' },
-      { label: 'MiCA whitepaper', href: '/Obol_Whitepaper_MiCA.pdf' },
+      { label: 'MiCA whitepaper', href: '/mica.pdf' },
     ],
   },
 ];

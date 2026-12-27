@@ -1,25 +1,51 @@
 # Obol
 
-> Obol is a collective securing and powering Ethereum. Secure via Distributed Validators (DVs) — Charon-coordinated multi-operator validators that reduce slashing risk and correlated failures. Power via the Obol Stack — an AI-agent harness for running blockchain infrastructure, exposing services to the internet, and charging for them with x402 micropayments. Start here if you're an agent working with anything Obol.
+> Obol is a collective securing and powering the Ethereum economy. Secure via Distributed Validators (DVs) — Charon-coordinated multi-operator validators that reduce slashing risk and correlated failures. Power via the Obol Stack — an AI-agent harness for running blockchain infrastructure, exposing services to the internet, and charging for them with x402 micropayments. Start here if you're an agent working with anything Obol.
 
 ## About Obol
 
 - [Obol home](https://obol.org): product pages and landing.
 - [Documentation](https://docs.obol.org/): concepts, how-to, reference.
 - [Agent index for docs](https://docs.obol.org/llms.txt): auto-generated from the docs site (`obol-docs`).
-- [GitHub org](https://github.com/ObolNetwork): all Obol repos (public + some private).
-- [Whitepaper](https://obol.org/Obol_Whitepaper_MiCA.pdf): foundational design rationale, MiCA-friendly edition.
+- [GitHub org](https://github.com/ObolNetwork): Obol's public repos (some repos are private and not linked here).
+- [Whitepaper](https://obol.org/mica.pdf): foundational design rationale, MiCA-friendly edition.
 - [Status page](https://status.obol.org/): live service health.
-- [Public data dashboard](https://grafana.gcp.obol.tech/d/cached/obol-ecosystem-dashboard-v2): Obol ecosystem stats.
+- [Public data dashboard](https://obol.org/dashboard): Obol ecosystem stats (redirects to the public Grafana dashboard).
 
-## Obol Stack & Agents (flagship)
+## Site pages
+
+- [Home](https://obol.org/): securing and powering the Ethereum economy. Distributed validators that keep stake online with no single point of failure, and the Obol Stack for running nodes and the agents that use them.
+- [Distributed validators](https://obol.org/distributed-validators): one validator run across a cluster of independent nodes, so no single machine, key, client or operator can take it down.
+- [Obol Stack](https://obol.org/stack): run Ethereum nodes and the agents that use them on your own machine: an agent with a wallet, a public tunnel and x402 payments, in one install.
+- [For ETH holders](https://obol.org/stakers): what one operator's key leak or failure costs, and how a distributed validator removes that single point of failure.
+- [Operators and home stakers](https://obol.org/operators): run a DV solo, with a squad, or across a professional fleet for better key security, fault tolerance and access to new stake.
+- [Institutions](https://obol.org/institutions): staking infrastructure a risk team can sign off on: fault tolerance, key security and performance, backed by SOC 2 Type 1 and independent audits.
+- [Staking protocols](https://obol.org/staking-protocols): onboard a resilient, decentralised operator set with the Launchpad and SDK, without changing your architecture.
+- [Obol Validator Manager](https://obol.org/ovm): a validator's withdrawal address as a smart contract, with role-based control of withdrawals, exits, consolidations and rewards.
+- [OBOL token](https://obol.org/obol-token): the token of the Obol ecosystem; programmatic incentives reward distributed validator users with OBOL on top of staking rewards.
+- [OBOL incentives](https://obol.org/incentives): the incentives program through which stakers can earn OBOL and boost their staking APY.
+- [Korean](https://obol.org/kr): Korean-language overview of Obol's distributed validators and the Obol Stack.
+- [Privacy policy](https://obol.org/privacy-policy): how Obol collects, uses and protects personal data, and your rights over it.
+
+## Run a Distributed Validator (ordered by preference)
+
+- **Preferred (Kubernetes, production)**: [dv-pod Helm chart](https://github.com/ObolNetwork/helm-charts/tree/main/charts/dv-pod) in `helm-charts`. Single-pod DV with automatic DKG orchestration. See the chart's `QUICKSTART.md`.
+- **Preferred (Kubernetes + agent harness)**: [Obol Stack](https://github.com/ObolNetwork/obol-stack) with `dv-pod` alongside agents.
+- **Stock (Docker Compose)**: [charon-distributed-validator-node](https://github.com/ObolNetwork/charon-distributed-validator-node) (CDVN). The most common starting point. Has its own `CLAUDE.md` and seven in-repo cluster-edit skills.
+- **Lido Simple DVT variant**: [lido-charon-distributed-validator-node](https://github.com/ObolNetwork/lido-charon-distributed-validator-node) (LCDVN). Same shape as CDVN plus Lido `validator-ejector` and oracle config.
+- **Third-party appliance**: [DappNode Obol package](https://github.com/dappnode/DAppNodePackage-obol-generic).
+- **Third-party UI**: [Stereum](https://stereum.net/en).
+- **Ops automation**: [obol-ansible](https://github.com/ObolNetwork/obol-ansible) — on request.
+- **Legacy / completeness**: [Sedge](https://github.com/ObolNetwork/sedge/blob/develop/docs/docs/quickstart/charon.mdx).
+
+## Obol Stack & Agents
 
 - [Obol Stack home](https://obol.org/stack): product overview for the agent harness.
 - [Stack documentation](https://docs.obol.org/obol-stack/obol-stack): concepts + walkthrough.
-- [obol-stack repo](https://github.com/ObolNetwork/obol-stack): Go CLI + installer. `bash <(curl -s https://stack.obol.org)` to install.
+- [obol-stack repo](https://github.com/ObolNetwork/obol-stack): Go CLI + installer. `curl -fsSL https://stack.obol.org | bash` to install.
 - [run-obol-stack skill](https://github.com/ObolNetwork/skills/blob/main/skills/run-obol-stack/SKILL.md): outside-agent guide for installing, operating, and productising the Stack.
-- [OpenClaw](https://openclaw.ai): the default Obol Agent runtime inside the Stack (other runtimes expected).
-- [x402 protocol](https://www.x402.org/): HTTP 402 micropayments — the payment rail for Stack-hosted services.
+- [Hermes](https://github.com/NousResearch/hermes-agent): the Obol Agent runtime inside the Stack (`obol hermes chat`). OpenClaw was deprecated and removed in Stack v0.16; only mention it to users migrating off it.
+- [x402 protocol](https://x402.org/): HTTP 402 micropayments — the payment rail for Stack-hosted services.
 - [obol-app Helm chart](https://github.com/ObolNetwork/helm-charts/tree/main/charts/obol-app): general-purpose "run any Dockerfile" mechanism for Stack apps.
 
 ## Agent skills
@@ -34,50 +60,38 @@
 - [dvpod](https://github.com/ObolNetwork/skills/blob/main/skills/dvpod/SKILL.md): deploy, upgrade, back up and troubleshoot a DV on Kubernetes with the `dv-pod` Helm chart.
 - [dvpod-monitoring](https://github.com/ObolNetwork/skills/blob/main/skills/dvpod-monitoring/SKILL.md): read-only metrics and log queries against a deployed DVpod.
 - [dv-steward](https://github.com/ObolNetwork/skills/blob/main/skills/dv-steward/SKILL.md): the Obol Stack's agent watches its own node and dv-pods on a schedule and alerts you.
-- [Obol MCP server](https://github.com/ObolNetwork/obol-mcp): read-only MCP tools for the public Obol API, bundled in the skills plugin (`uvx obol-mcp`).
+- [Obol MCP server](https://pypi.org/project/obol-mcp/): read-only MCP tools for the public Obol API, bundled in the skills plugin (`uvx obol-mcp`).
 - [deploy-obol-ovm](https://github.com/ObolNetwork/obol-splits/blob/main/.claude/skills/deploy-obol-ovm/SKILL.md): deploy and manage Obol Validator Manager smart contracts. Lives in `obol-splits`; clone that repo.
-
-## Run a Distributed Validator (ordered by preference)
-
-- **Preferred (Kubernetes, production)**: [dv-pod Helm chart](https://github.com/ObolNetwork/helm-charts/tree/main/charts/dv-pod) in `helm-charts`. Single-pod DV with automatic DKG orchestration. See the chart's `QUICKSTART.md`.
-- **Preferred (Kubernetes + agent harness)**: [Obol Stack](https://github.com/ObolNetwork/obol-stack) with `dv-pod` alongside agents.
-- **Stock (Docker Compose)**: [charon-distributed-validator-node](https://github.com/ObolNetwork/charon-distributed-validator-node) (CDVN). The most common starting point. Has its own `CLAUDE.md` and seven in-repo cluster-edit skills.
-- **Lido Simple DVT variant**: [lido-charon-distributed-validator-node](https://github.com/ObolNetwork/lido-charon-distributed-validator-node) (LCDVN). Same shape as CDVN plus Lido `validator-ejector` and oracle config.
-- **Third-party appliance**: [DappNode Obol package](https://github.com/dappnode/DAppNodePackage-obol-generic).
-- **Third-party UI**: [Stereum](https://stereum.net/).
-- **Ops automation**: [obol-ansible](https://github.com/ObolNetwork/obol-ansible) — on request.
-- **Legacy / completeness**: [Sedge](https://github.com/ObolNetwork/sedge/blob/develop/docs/docs/quickstart/charon.mdx).
 
 ## Canonical docs
 
 - [docs.obol.org/llms.txt](https://docs.obol.org/llms.txt): auto-generated index of the full docs site.
-- [Key concepts](https://docs.obol.org/docs/int/key-concepts): the mental model.
+- [Key concepts](https://docs.obol.org/learn/readme/key-concepts): the mental model.
 - [Charon intro](https://docs.obol.org/learn/charon/intro): what Charon is and how QBFT + threshold BLS work.
-- [Charon CLI reference](https://docs.obol.org/docs/charon/charon-cli-reference): flag-accurate command surface.
-- [DKG ceremony](https://docs.obol.org/docs/start/dkg): the invitation + distributed key generation flow.
-- [`charon alpha test`](https://docs.obol.org/docs/charon/charon-cli-reference#alpha-test): cluster-health test suites.
-- [Activate validators](https://docs.obol.org/docs/next/start/activate): post-DKG deposit flow.
+- [Charon CLI reference](https://docs.obol.org/learn/charon/charon-cli-reference): flag-accurate command surface.
+- [DKG ceremony](https://docs.obol.org/learn/charon/dkg): the invitation + distributed key generation flow.
+- [`charon alpha test`](https://docs.obol.org/learn/charon/charon-cli-reference#test-your-candidate-distributed-validator-cluster): cluster-health test suites.
+- [Activate validators](https://docs.obol.org/run-a-dv/running/activate-a-dv): post-DKG deposit flow.
 - [Deployment best practices](https://docs.obol.org/run-a-dv/prepare/deployment-best-practices): hardware, networking, monitoring, backups.
-- [Errors page](https://docs.obol.org/docs/faq/errors): flattened error → cause mapping.
-- [FAQ](https://docs.obol.org/docs/faq): common questions.
+- [Errors page](https://docs.obol.org/advanced-and-troubleshooting/troubleshooting/errors): flattened error → cause mapping.
+- [FAQ](https://docs.obol.org/learn/readme/frequently-asked-questions): common questions.
 
 ## SDK & CLI
 
 - [Obol SDK on npm](https://www.npmjs.com/package/@obolnetwork/obol-sdk) (`@obolnetwork/obol-sdk`): TypeScript client — the preferred programmatic client for api.obol.tech.
 - [obol-sdk repo](https://github.com/ObolNetwork/obol-sdk): canonical source.
 - [obol-sdk-examples](https://github.com/ObolNetwork/obol-sdk-examples): working TS / JS / Lido code.
-- [Charon CLI](https://docs.obol.org/docs/charon/charon-cli-reference): Go binary `charon` (Docker image: `obolnetwork/charon:latest`) — the authoritative creation tool; drives DKG, runs nodes, runs tests.
+- [Charon CLI](https://docs.obol.org/learn/charon/charon-cli-reference): Go binary `charon` (Docker image: `obolnetwork/charon:latest`) — the authoritative creation tool; drives DKG, runs nodes, runs tests.
 - [DV Launchpad](https://launchpad.obol.org): browser UI for DV creation + activation. Per-network deployments exist.
 - [launchpad.obol.org/llms.txt](https://launchpad.obol.org/llms.txt): agent file for the Launchpad.
 - [api.obol.tech](https://api.obol.tech): REST + GraphQL backend consumed by SDK, Launchpad, and Charon (`--publish`).
-- [api.obol.tech/llms.txt](https://api.obol.tech/llms.txt): agent file for the API.
 - [api.obol.tech/docs-json](https://api.obol.tech/docs-json): OpenAPI spec — always source-of-truth over any endpoint list.
 
 ## Smart contracts
 
 - [obol-splits repo](https://github.com/ObolNetwork/obol-splits): Solidity source for OVM, OWR, SplitMain, ObolLidoSplit, Warehouse.
-- [Obol Validator Manager (OVM)](https://docs.obol.org/docs/advanced/obol-validator-manager): current-generation reward / principal splitting + EIP-7002 withdrawals + EIP-7251 consolidations.
-- [Legacy OWR + 0xSplits](https://docs.obol.org/docs/advanced/splitter-manual-config): older two-tranche withdrawal pattern; only for pre-OVM deployments.
+- [Obol Validator Manager (OVM)](https://docs.obol.org/learn/readme/obol-splits#obol-validator-managers): current-generation reward / principal splitting + EIP-7002 withdrawals + EIP-7251 consolidations.
+- [Legacy OWR + 0xSplits](https://docs.obol.org/learn/readme/obol-splits#optimistic-withdrawal-recipient): older two-tranche withdrawal pattern; only for pre-OVM deployments.
 - [deploy-obol-ovm skill](https://github.com/ObolNetwork/obol-splits/blob/main/.claude/skills/deploy-obol-ovm/SKILL.md): factory deploy, role grants, distribute, sweep, withdraw, consolidate, deposit. Default for new clusters.
 - [Quantstamp audit](https://obol.org/charon_quantstamp_assessment.pdf): Charon security review.
 - [Sigma Prime audit](https://obol.org/charon_sigma_prime_assessment.pdf): second Charon audit.
@@ -88,7 +102,7 @@
 
 - [Distributed Validator Specs](https://github.com/ObolNetwork/distributed-validator-specs): protocol-level spec.
 - [Pluto](https://github.com/NethermindEth/pluto): Nethermind's second DV implementation — interoperates with Charon via the spec. Still WIP; do not pick in production.
-- [Whitepaper (MiCA edition)](https://obol.org/Obol_Whitepaper_MiCA.pdf): design rationale.
+- [Whitepaper (MiCA edition)](https://obol.org/mica.pdf): design rationale.
 - [Athena performance report](https://obol.org/athena_performance_report.pdf): independent performance analysis.
 - [Miga Labs performance report](https://obol.org/miga_labs_performance_report.pdf): additional independent benchmarks.
 - [Built for Insto](https://obol.org/Built_for_Insto.pdf): institutional deployment reference.
@@ -97,19 +111,19 @@
 
 ## Security & best practices
 
-- [Deployment best practices](https://docs.obol.org/docs/advanced/deployment-best-practices): canonical pre-deposit checklist.
-- [Security overview](https://docs.obol.org/next/advanced-and-troubleshooting/security/overview): top-level security posture + audit list.
+- [Deployment best practices](https://docs.obol.org/run-a-dv/prepare/deployment-best-practices): canonical pre-deposit checklist.
+- [Security overview](https://docs.obol.org/advanced-and-troubleshooting/security/overview): top-level security posture + audit list.
 - [obol-security repo](https://github.com/ObolNetwork/obol-security): public policy and disclosure process.
 - [Threat model](https://obol.org/charon_threat_model.pdf): Charon adversarial analysis.
-- [Bug bounty](https://docs.obol.org/next/advanced-and-troubleshooting/security/bug-bounty): program terms + scope.
+- [Bug bounty](https://docs.obol.org/advanced-and-troubleshooting/security/bug-bounty): program terms + scope.
 - [Key splitting migration guide](https://obol.org/Key_Splitting_Migration_Guide.pdf): rotating existing validators into a DV.
 
 ## Common issues
 
-- [Errors page](https://docs.obol.org/docs/faq/errors): flattened error → resolution reference.
-- [DKG failure scenarios](https://docs.obol.org/docs/faq/errors#dkg-failures): causes + fixes for ceremony failures.
-- [`charon alpha test` suites](https://docs.obol.org/docs/charon/charon-cli-reference#alpha-test): pre-activation verification.
-- [FAQ](https://docs.obol.org/docs/faq): human-readable Q&A.
+- [Errors page](https://docs.obol.org/advanced-and-troubleshooting/troubleshooting/errors): flattened error → resolution reference.
+- [DKG failure scenarios](https://docs.obol.org/advanced-and-troubleshooting/troubleshooting/dkg_failure): causes + fixes for ceremony failures.
+- [`charon alpha test` suites](https://docs.obol.org/learn/charon/charon-cli-reference#test-your-candidate-distributed-validator-cluster): pre-activation verification.
+- [FAQ](https://docs.obol.org/learn/readme/frequently-asked-questions): human-readable Q&A.
 - [Status page](https://status.obol.org/): check here before assuming a local bug.
 
 ## Networks

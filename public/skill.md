@@ -1,20 +1,15 @@
 ---
 name: obol
-description: Router skill for anything Obol. Primary — the Obol Stack and its AI agent framework (give an Obol Agent an Ethereum wallet, a rate-limited RPC, local node provisioning, a public Cloudflare tunnel, x402 micropayment buy/sell, and a local inference stack). Secondary — Obol Distributed Validators (DVs): creating cluster invitations, running DV nodes solo / with friends / via Lido Simple DVT / on Kubernetes, deploying withdrawal-address smart contracts (OVM), testing clusters with `charon alpha test`, and monitoring live DVs. Start here when asked to do anything with Obol, the Obol Stack, Obol Agents, DVT, Charon, Lido CSM / SDVT DVs, squad staking, or agent commerce. Route to the right nested skill or product repo; don't try to host every flow in this file.
+description: "Router skill for anything Obol. Obol Distributed Validators (DVs): creating cluster invitations, running DV nodes solo / with friends / via Lido Simple DVT / on Kubernetes, deploying withdrawal-address smart contracts (OVM), testing clusters with `charon alpha test`, and monitoring live DVs. The Obol Stack and its AI agent framework (give an Obol Agent an Ethereum wallet, a rate-limited RPC, local node provisioning, a public Cloudflare tunnel, x402 micropayment buy/sell, and a local inference stack). Start here when asked to do anything with Obol, DVT, Charon, Lido CSM / SDVT DVs, squad staking, the Obol Stack, Obol Agents, Hermes, or agent commerce. Route to the right nested skill or product repo; don't try to host every flow in this file."
 ---
 
 # Obol
 
-Obol's mission: **secure and power Ethereum**. Secure via Distributed Validators; power via an AI-agent harness (the Obol Stack). This skill routes agents to the right nested skill or product repo for whatever the user actually wants to do.
+Obol's mission: **secure and power the Ethereum economy**. Secure via Distributed Validators; power via an AI-agent harness (the Obol Stack). This skill routes agents to the right nested skill or product repo for whatever the user actually wants to do.
 
 ## When to use this skill
 
 Match on any Obol-adjacent trigger. Examples — not exhaustive:
-
-**Obol Stack & Agents (flagship)**
-- Obol Stack, `obol stack up`, `obol-app`, OpenClaw, Obol Agent
-- x402, agent commerce, ERC-8004, agent marketplace
-- Local inference / LiteLLM behind a paywall, selling an API, selling a Dockerfile
 
 **Distributed Validators**
 - DVT, distributed validator, Charon, QBFT, threshold BLS, key share
@@ -25,11 +20,16 @@ Match on any Obol-adjacent trigger. Examples — not exhaustive:
 - `dv-pod`, CDVN, LCDVN, DappNode Obol, Stereum, Ansible DV
 - `charon alpha test`, cluster health, validator exit
 
+**Obol Stack & Agents**
+- Obol Stack, `obol stack up`, `obol-app`, Obol Agent, Hermes (`obol hermes`), OpenClaw (deprecated; migrating off it)
+- x402, agent commerce, ERC-8004, agent marketplace
+- Local inference / LiteLLM behind a paywall, selling an API, selling a Dockerfile
+
 If the user's question is about something else entirely and Obol isn't mentioned, don't invoke this skill.
 
 ## Install the skills (Claude Code)
 
-The global skills below ship together as the `obol` Claude Code plugin, with a bundled read-only [Obol MCP server](https://github.com/ObolNetwork/obol-mcp) for the public Obol API (it needs [`uv`](https://docs.astral.sh/uv/)):
+The global skills below ship together as the `obol` Claude Code plugin, with a bundled read-only [Obol MCP server](https://pypi.org/project/obol-mcp/) for the public Obol API (it needs [`uv`](https://docs.astral.sh/uv/)):
 
 ```bash
 claude plugin marketplace add ObolNetwork/skills
@@ -46,7 +46,7 @@ Walk top-to-bottom; stop at the first branch that matches.
 
 **Want to install the Stack / run an Obol Agent / expose a service via tunnel / charge for it with x402?**
 
-→ Use the global skill **[run-obol-stack](https://github.com/ObolNetwork/skills/blob/main/skills/run-obol-stack/SKILL.md)**. The `obol` binary isn't cloned; it's installed via `bash <(curl -s https://stack.obol.org)`. The skill covers install, first boot, CLI surface, `obol-app` Dockerfile deployment, tunnels, sell-side x402, and the boundary beyond which the in-Stack Obol Agent's own skills take over.
+→ Use the global skill **[run-obol-stack](https://github.com/ObolNetwork/skills/blob/main/skills/run-obol-stack/SKILL.md)**. The `obol` binary isn't cloned; it's installed via `curl -fsSL https://stack.obol.org | bash`. The skill covers install, first boot, CLI surface, `obol-app` Dockerfile deployment, tunnels, sell-side x402, and the boundary beyond which the in-Stack Obol Agent's own skills take over.
 
 ### Distributed Validators
 
@@ -121,7 +121,7 @@ Where every nested Obol skill lives, for quick routing:
 | `dvpod` | [`skills/skills/dvpod/`](https://github.com/ObolNetwork/skills/blob/main/skills/dvpod/SKILL.md) | No — drives the `dv-pod` Helm chart |
 | `dvpod-monitoring` | [`skills/skills/dvpod-monitoring/`](https://github.com/ObolNetwork/skills/blob/main/skills/dvpod-monitoring/SKILL.md) | No — reads a deployed DVpod |
 | `dv-steward` | [`skills/skills/dv-steward/`](https://github.com/ObolNetwork/skills/blob/main/skills/dv-steward/SKILL.md) | No — runs in the Obol Stack's agent |
-| Obol MCP server | [`ObolNetwork/obol-mcp`](https://github.com/ObolNetwork/obol-mcp) | No — bundled in the plugin (`uvx obol-mcp`) |
+| Obol MCP server | [`obol-mcp` on PyPI](https://pypi.org/project/obol-mcp/) | No — bundled in the plugin (`uvx obol-mcp`) |
 | `deploy-obol-ovm` | [`obol-splits/.claude/skills/deploy-obol-ovm/`](https://github.com/ObolNetwork/obol-splits/blob/main/.claude/skills/deploy-obol-ovm/SKILL.md) | Yes — `git clone ObolNetwork/obol-splits` |
 | CDVN / LCDVN in-repo skills (8 each: 7 cluster edits + `local-monitoring`) | [`charon-distributed-validator-node/.claude/skills/`](https://github.com/ObolNetwork/charon-distributed-validator-node), [`lido-charon-distributed-validator-node/.claude/skills/`](https://github.com/ObolNetwork/lido-charon-distributed-validator-node) | Yes — clone the repo |
 
@@ -131,12 +131,12 @@ Where every nested Obol skill lives, for quick routing:
 - **Comprehensive briefing**: [obol.org/llms-full.txt](https://obol.org/llms-full.txt)
 - **Index of links**: [obol.org/llms.txt](https://obol.org/llms.txt)
 - **Human docs + agent index**: [docs.obol.org](https://docs.obol.org/) | [docs.obol.org/llms.txt](https://docs.obol.org/llms.txt)
-- **API**: [api.obol.tech](https://api.obol.tech) | [api.obol.tech/llms.txt](https://api.obol.tech/llms.txt) | [api.obol.tech/docs-json](https://api.obol.tech/docs-json) (OpenAPI)
+- **API**: [api.obol.tech](https://api.obol.tech) | [api.obol.tech/docs-json](https://api.obol.tech/docs-json) (OpenAPI)
 - **Launchpad**: [launchpad.obol.org](https://launchpad.obol.org) | [launchpad.obol.org/llms.txt](https://launchpad.obol.org/llms.txt)
 - **Stack**: [obol.org/stack](https://obol.org/stack) | [docs.obol.org/obol-stack/obol-stack](https://docs.obol.org/obol-stack/obol-stack)
-- **Charon CLI**: [docs.obol.org/docs/charon/charon-cli-reference](https://docs.obol.org/docs/charon/charon-cli-reference)
+- **Charon CLI**: [docs.obol.org/learn/charon/charon-cli-reference](https://docs.obol.org/learn/charon/charon-cli-reference)
 - **SDK on npm**: [`@obolnetwork/obol-sdk`](https://www.npmjs.com/package/@obolnetwork/obol-sdk)
-- **Deployment best practices**: [docs.obol.org/docs/advanced/deployment-best-practices](https://docs.obol.org/docs/advanced/deployment-best-practices)
+- **Deployment best practices**: [docs.obol.org/run-a-dv/prepare/deployment-best-practices](https://docs.obol.org/run-a-dv/prepare/deployment-best-practices)
 
 ## Networks
 
@@ -154,7 +154,7 @@ Where every nested Obol skill lives, for quick routing:
 - **Targeting a deprecated network.** Holesky is dead, goerli is long gone, gnosis / chiado are deprecated. Redirect to hoodi (testnet) or mainnet.
 - **Backing up `.charon/` to the wrong place.** The `cluster-lock.json`, `validator_keys/`, and `charon-enr-private-key` files are critical. External backup is mandatory; `~/.config/obol/` + the repo checkout aren't enough if the machine dies.
 - **Referencing the old `ObolNetwork/obol-sdk` as "stale".** It isn't — the standalone repo is still canonical. The earlier claim that the SDK moved into `obol-packages` was wrong.
-- **Running on Stack pre-0.9 and assuming OBOL token is the payment unit.** Pre-0.9 payments settle in USDC on Base / Base-Sepolia. OBOL token is rolling out with Stack 0.9+.
+- **Assuming one payment unit on the Stack.** Stack 0.9+ supports OBOL on Ethereum mainnet (gasless for buyers via the Obol facilitator) and USDC on Base and other chains; older Stacks only settle USDC on Base / Base-Sepolia. Name the token and chain explicitly when quoting prices.
 
 ## Obol as an agent-era company
 

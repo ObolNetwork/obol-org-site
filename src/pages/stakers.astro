@@ -24,7 +24,7 @@ const products = [
   { name: 'Liquid Collective', text: "Part of Liquid Collective's stake runs on Obol distributed validators.", href: 'https://liquidcollective.io', cta: 'Stake with Liquid Collective' },
 ];
 ---
-<Base title="For ETH holders" description="If one operator's keys leak, everything that operator runs can be slashed. A distributed validator removes that single point of failure. See what one failure costs.">
+<Base title="For ETH holders" description="If one operator's keys leak, everything it runs can be slashed. A distributed validator removes that single point of failure. See what one failure costs.">
   <section class="wrap hero">
     <p class="eyebrow amber">For ETH holders</p>
     <h1 class="h1 hero-h">Your stake is only as safe as its weakest key.</h1>
@@ -119,7 +119,7 @@ const products = [
           <span class="lnk ext prod-cta">{p.cta}</span>
         </a>
       ))}
-      <a class="prod prod-own" href={links.launchpad}>
+      <a class="prod prod-own" href={`${links.launchpad}/welcome/?option=/config-cluster`}>
         <span class="prod-name">Run your own</span>
         <span class="body">Hold 32 ETH or more? Create a cluster with operators you choose.</span>
         <span class="lnk ext prod-cta">Open the Launchpad</span>

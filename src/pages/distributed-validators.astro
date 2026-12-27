@@ -3,11 +3,11 @@ import Base from '../layouts/Base.astro';
 import ClusterSim from '../components/ClusterSim.astro';
 import { links } from '../data/site';
 
-const steps = [
-  { t: 'Choose your operators', d: 'Pick a cluster size and threshold, and invite the operators who will run it: your own machines, a squad of friends, or professional operators.' },
-  { t: 'Generate the key together', d: 'A distributed key generation ceremony gives each operator one share of the validator key. The whole key never exists on any machine.' },
-  { t: 'Deposit and activate', d: 'Deposit once for the validator. The cluster appears on the beacon chain as a single, ordinary validator.' },
-  { t: 'Sign by consensus', d: 'For every duty, Charon nodes agree on what to sign, and any threshold of them combine their shares into one valid signature.' },
+const steps: { t: string; d: string; href?: string; linkText?: string }[] = [
+  { t: 'Choose your operators', d: 'Pick a cluster size and threshold, and invite the operators who will run it: your own machines, a squad of friends, or professional operators.', href: `${links.launchpad}/welcome/?option=/config-cluster`, linkText: 'Create a cluster on the Launchpad' },
+  { t: 'Generate the key together', d: 'A distributed key generation ceremony gives each operator one share of the validator key. The whole key never exists on any machine.', href: `${links.docs}/learn/charon/dkg`, linkText: 'Key generation (DKG) in the docs' },
+  { t: 'Deposit and activate', d: 'Deposit once for the validator. The cluster appears on the beacon chain as a single, ordinary validator.', href: `${links.docs}/run-a-dv/running/activate-a-dv`, linkText: 'Activating a DV in the docs' },
+  { t: 'Sign by consensus', d: 'For every duty, Charon nodes agree on what to sign, and any threshold of them combine their shares into one valid signature.', href: `${links.docs}/learn/charon/intro`, linkText: 'How Charon works, in the docs' },
 ];
 const ways = [
   { t: 'Obol Stack', d: 'Run your DV node next to Ethereum nodes and agents on your own machine.', href: '/stack' },
@@ -17,12 +17,12 @@ const ways = [
   { t: 'Stereum', d: 'Set up a DV node with the Stereum launcher.', href: 'https://stereum.net/' },
   { t: 'Sedge and Ansible', d: 'Scripted setups for fleets of nodes.', href: 'https://docs.obol.org/run-a-dv/prepare/how_where_dvs' },
 ];
-const faq = [
+const faq: { q: string; a: string; href?: string; linkText?: string }[] = [
   { q: 'Is a distributed validator different on chain?', a: 'No. The beacon chain sees one ordinary validator with one public key. The distribution happens off chain, between the cluster’s nodes.' },
   { q: 'What happens if too many operators go offline?', a: 'The validator misses duties until enough operators come back, like any offline validator. Missing duties costs small penalties; it cannot get you slashed.' },
   { q: 'Can one operator sign something on its own?', a: 'No. Each operator holds only a share of the key, and a signature needs a threshold of shares. A single compromised machine cannot produce a slashable message.' },
   { q: 'Do I need to change validator clients?', a: 'No. Charon sits between your consensus client and your validator client, and works with the major clients of each.' },
-  { q: 'Who controls the withdrawals?', a: 'You set the withdrawal address when you create the cluster. The Obol Validator Manager adds programmable withdrawals and reward splits.' },
+  { q: 'Who controls the withdrawals?', a: 'You set the withdrawal address when you create the cluster. The Obol Validator Manager adds programmable withdrawals and reward splits.', href: `${links.docs}/run-a-dv/running/exit-a-dv`, linkText: 'How to exit a DV' },
 ];
 ---
 <Base title="Distributed validators" description="A distributed validator runs one Ethereum validator across a cluster of independent nodes, so no single machine, key, client or operator can take it down.">
@@ -57,7 +57,7 @@ const faq = [
     <h2 class="h3" id="how-h">How a distributed validator works</h2>
     <ol class="steps">
       {steps.map((s, i) => (
-        <li class="step"><span class="step-n mono">{String(i + 1).padStart(2, '0')}</span><h3 class="step-t">{s.t}</h3><p class="body">{s.d}</p></li>
+        <li class="step"><span class="step-n mono">{String(i + 1).padStart(2, '0')}</span><h3 class="step-t">{s.t}</h3><p class="body">{s.d}</p>{s.href && <p class="step-l"><a class="lnk ext" href={s.href}>{s.linkText}</a></p>}</li>
       ))}
     </ol>
   </section>
@@ -94,6 +94,7 @@ const faq = [
   <section class="wrap section" aria-labelledby="ways-h">
     <h2 class="h3" id="ways-h">Ways to run one</h2>
     <p class="body measure ways-p">Create the cluster on the <a class="lnk ext" href={links.launchpad}>Launchpad</a>, then each operator runs a node with the setup that suits them.</p>
+    <p class="body measure ways-g">Step-by-step guides in the docs: <a class="lnk ext" href={`${links.docs}/run-a-dv/start/create-a-dv-with-a-group`}>creating a DV with a group</a> and <a class="lnk ext" href={`${links.docs}/run-a-dv/start/create-a-dv-alone`}>creating a DV alone</a>.</p>
     <div class="grid-auto">
       {ways.map((w) => (
         <a class="way" href={w.href}><span class="way-t">{w.t}</span><span class="body">{w.d}</span></a>
@@ -116,7 +117,7 @@ const faq = [
     <h2 class="h3" id="faq-h">Questions</h2>
     <div class="faq">
       {faq.map((f) => (
-        <details class="faq-i"><summary>{f.q}</summary><p class="body">{f.a}</p></details>
+        <details class="faq-i"><summary>{f.q}</summary><p class="body">{f.a}{f.href && <> <a class="lnk ext" href={f.href}>{f.linkText}</a></>}</p></details>
       ))}
     </div>
   </section>
@@ -144,6 +145,7 @@ const faq = [
   .step { border-top: 2px solid var(--gt); padding-top: 18px; }
   .step-n { font-size: 13px; color: var(--gt); }
   .step-t { font-size: 19px; margin: 10px 0 8px; }
+  .step-l { margin-top: 10px; font-size: 15px; }
   .clients-p { margin-top: 18px; font-size: 18px; }
   .stack-fig { margin: 0; display: flex; flex-direction: column; gap: 10px; }
   .layer { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border: 1px solid var(--ln); border-radius: 12px; background: var(--s1); font-weight: 600; }
@@ -155,7 +157,8 @@ const faq = [
   .doc .eyebrow { margin: 0; font-size: 12px; }
   .doc-t { font-size: 19px; font-weight: 600; }
   .doc .lnk { margin-top: auto; }
-  .ways-p { margin: 12px 0 28px; }
+  .ways-p { margin: 12px 0 0; }
+  .ways-g { margin: 8px 0 28px; }
   .way { display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1px solid var(--ln); border-radius: var(--radius); }
   .way:hover { border-color: var(--gt); opacity: 1; }
   .way-t { font-size: 18px; font-weight: 600; }

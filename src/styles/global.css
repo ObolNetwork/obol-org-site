@@ -110,6 +110,8 @@ p { margin: 0; }
 .section { padding-block: 104px; }
 .section-tight { padding-block: 72px; }
 .band { background: var(--s1); border-block: 1px solid var(--ln); }
+/* A closing call to action straight after a band needs its own top space. */
+.band + .cta-wrap:not(.section) { padding-top: 72px; }
 @media (max-width: 640px) {
   .section { padding-block: 72px; }
   .section-tight { padding-block: 56px; }

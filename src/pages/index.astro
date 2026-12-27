@@ -10,11 +10,26 @@ import { getPosts } from '../data/blog';
 
 const stats = await getStats();
 const posts = await getPosts();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': 'https://obol.org/#org',
+      name: 'Obol',
+      url: 'https://obol.org/',
+      logo: 'https://obol.org/ObolIcon.png',
+      sameAs: [links.x, links.github, links.linkedin, links.youtube, links.discord],
+    },
+    { '@type': 'WebSite', '@id': 'https://obol.org/#site', url: 'https://obol.org/', name: 'Obol', publisher: { '@id': 'https://obol.org/#org' } },
+  ],
+};
 ---
 <Base
   title="Obol"
-  description="Obol builds infrastructure with no single point of failure: distributed validators that keep Ethereum stake online, and the Obol Stack for running Ethereum nodes and the agents that use them."
-  alternate={{ ko: '/kr' }}
+  description="Distributed validators that keep Ethereum stake online with no single point of failure, and the Obol Stack for running nodes and the agents that use them."
+  bilingual
+  jsonLd={jsonLd}
 >
   <!-- Hero -->
   <section class="wrap hero">
@@ -67,7 +82,7 @@ const posts = await getPosts();
     <p class="eyebrow">Secure · Distributed Validators</p>
     <div class="secure-head">
       <h2 class="h2">No single machine, key, client or operator can take your validator down.</h2>
-      <p class="body secure-p">A distributed validator runs one Ethereum validator across a cluster of independent nodes. Its key is generated in pieces and never exists whole. In a cluster of four, any three can sign together, so one node can fail, or be compromised, and the validator keeps attesting.</p>
+      <p class="body secure-p">A distributed validator runs one Ethereum validator across a cluster of independent nodes. Its key is <a class="lnk ext" href={`${links.docs}/learn/charon/dkg`}>generated in pieces</a> and never exists whole. In a cluster of four, <a class="lnk ext" href={`${links.docs}/learn/readme/key-concepts#distributed-validator-threshold`}>any three can sign together</a>, so one node can fail, or be compromised, and the validator keeps attesting.</p>
     </div>
     <div class="grid-auto secure-cards">
       <div class="card">
@@ -125,7 +140,7 @@ const posts = await getPosts();
       <div>
         <p class="eyebrow">One stack</p>
         <h2 class="h3">Run your part of a distributed validator next to your agents.</h2>
-        <p class="body one-p">The Obol Stack runs a DV node too. The machine that helps secure Ethereum can also serve the apps built on it, while the cluster it signs with spans other operators' machines.</p>
+        <p class="body one-p"><a class="lnk ext" href={`${links.docs}/obol-stack/quickstart`}>The Obol Stack runs a DV node too</a>. The machine that helps secure Ethereum can also serve the apps built on it, while the cluster it signs with spans other operators' machines.</p>
       </div>
       <div><OneStack /></div>
     </div>
@@ -147,6 +162,8 @@ const posts = await getPosts();
           <ul class="trust-list">
             {audits.map((a) => <li><a class="lnk" href={a.href}>{a.name}{a.note && ` (${a.note})`}</a></li>)}
             <li><a class="lnk" href="/charon_threat_model.pdf">Threat model</a></li>
+            <li><a class="lnk ext" href={`${links.docs}/advanced-and-troubleshooting/security/threat_model`}>Threat model in the docs</a></li>
+            <li><a class="lnk ext" href={`${links.docs}/advanced-and-troubleshooting/security/bug-bounty`}>Bug bounty programme</a></li>
           </ul>
         </div>
         <div>

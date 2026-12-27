@@ -15,10 +15,10 @@ const where = [
   { t: 'Blockdaemon', d: 'One of the largest institutional node operators, Blockdaemon runs DVs through Lido’s Curated Module and its own infrastructure.' },
   { t: 'Liquid Collective', d: 'The enterprise liquid staking network integrates DVs for security, performance and reliability.' },
 ];
-const home = [
-  { t: 'Squad staking in Lido CSM', d: 'Lido’s Community Staking Module is the easiest path to mainnet. Silver Techne Credential holders can start with 0.3 ETH and boosted rewards.', href: 'https://squadstaking.com/', cta: 'Squad Staking' },
+const home: { t: string; d: string; href: string; cta: string; docsHref?: string; docsText?: string }[] = [
+  { t: 'Squad staking in Lido CSM', d: 'Lido’s Community Staking Module is the easiest path to mainnet. Silver Techne Credential holders can start with 0.3 ETH and boosted rewards.', href: 'https://squadstaking.com/', cta: 'Squad Staking', docsHref: `${links.docs}/run-a-dv/integrations/lido-csm`, docsText: 'Lido CSM guide in the docs' },
   { t: 'ether.fi Operation Solo Staker', d: 'ether.fi deploys stake on DVs. Operation Solo Staker helps home stakers get started, with no ETH bond required.', href: 'https://ether.fi', cta: 'ether.fi' },
-  { t: 'Earn a Silver Techne', d: 'Build experience running DVs and become a Techne Credential holder to open up partner opportunities.', href: 'https://squadstaking.com/techne', cta: 'About Techne' },
+  { t: 'Earn a Silver Techne', d: 'Build experience running DVs and become a Techne Credential holder to open up partner opportunities.', href: 'https://squadstaking.com/techne', cta: 'About Techne', docsHref: `${links.docs}/community-and-governance/community/techne`, docsText: 'Techne in the docs' },
 ];
 ---
 <Base title="Operators and home stakers" description="Run a distributed validator solo, with a squad, or across a professional fleet: better key security, fault tolerance and access to new stake.">
@@ -39,6 +39,10 @@ const home = [
       <div class="grid-auto">
         {where.map((w) => <div class="card-plain"><h4 class="t">{w.t}</h4><p class="body">{w.d}</p></div>)}
       </div>
+      <div class="pro-more">
+        <p class="body">Before you deploy, read the <a class="lnk ext" href={`${links.docs}/run-a-dv/prepare/deployment-best-practices`}>deployment best practices</a> in the docs.</p>
+        <p class="body">Already running validators? <a class="lnk ext" href={`${links.docs}/advanced-and-troubleshooting/advanced/quickstart-split`}>Migrate them to a DV</a>, or <a class="lnk ext" href={`${links.launchpad}/migrate-an-existing-validator/welcome/`}>start a migration on the Launchpad</a>.</p>
+      </div>
     </div>
   </section>
 
@@ -47,7 +51,9 @@ const home = [
     <h2 class="h2 sec-h" id="home-h">The most accessible way to stake from home.</h2>
     <p class="body measure sec-p">Share the 32 ETH requirement and the operational load with a squad. Because duties are spread across several nodes, a squad of home stakers stays online even if one of them doesn’t.</p>
     <div class="grid-auto">
-      {home.map((h) => (
+      {home.map((h) => h.docsHref ? (
+        <div class="way"><span class="t">{h.t}</span><span class="body">{h.d}</span><span class="way-links"><a class="lnk ext" href={h.href}>{h.cta}</a><a class="lnk ext" href={h.docsHref}>{h.docsText}</a></span></div>
+      ) : (
         <a class="way" href={h.href}><span class="t">{h.t}</span><span class="body">{h.d}</span><span class="lnk ext way-l">{h.cta}</span></a>
       ))}
     </div>
@@ -67,7 +73,9 @@ const home = [
   .t { font-size: 19px; font-weight: 600; margin-bottom: 8px; display: block; }
   .sub-h { font-size: 20px; margin: 48px 0 16px; }
   .way { display: flex; flex-direction: column; gap: 8px; min-height: 200px; padding: 26px; border: 1px solid var(--ln); border-radius: var(--radius); }
-  .way:hover { border-color: var(--gt); opacity: 1; }
+  a.way:hover { border-color: var(--gt); opacity: 1; }
   .way-l { margin-top: auto; }
+  .way-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .pro-more { margin-top: 32px; display: flex; flex-direction: column; gap: 8px; }
   .more { margin-top: 28px; }
 </style>

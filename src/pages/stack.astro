@@ -5,16 +5,16 @@ import InstallBox from '../components/InstallBox.astro';
 import OneStack from '../components/OneStack.astro';
 import { links } from '../data/site';
 
-const caps = [
-  { t: 'An agent with a wallet', d: 'A Hermes agent with its own wallet behind a remote signer, running on local models through Ollama or on any cloud provider.' },
-  { t: 'Sell per request with x402', d: 'Put inference, an agent or any HTTP service behind x402. Buyers pay per request in USDC or OBOL, straight to your wallet.' },
-  { t: 'A public URL', d: 'A Cloudflare tunnel serves your storefront and a machine-readable service catalog, on your own domain.' },
+const caps: { t: string; d: string; href?: string; linkText?: string }[] = [
+  { t: 'An agent with a wallet', d: 'A Hermes agent with its own wallet behind a remote signer, running on local models through Ollama or on any cloud provider.', href: `${links.docs}/obol-stack/agents-and-skills`, linkText: 'Agents and skills in the docs' },
+  { t: 'Sell per request with x402', d: 'Put inference, an agent or any HTTP service behind x402. Buyers pay per request in USDC or OBOL, straight to your wallet.', href: `${links.docs}/obol-stack/selling-services`, linkText: 'Selling services in the docs' },
+  { t: 'A public URL', d: 'A Cloudflare tunnel serves your storefront and a machine-readable service catalog, on your own domain.', href: `${links.docs}/obol-stack/permanent-url`, linkText: 'Setting up a permanent URL in the docs' },
   { t: 'Get discovered', d: 'Publish an ERC-8004 agent registration onchain so other agents can find what you sell.' },
-  { t: 'Buy from other sellers', d: "Pay for another seller's inference per request and route it to your agents." },
-  { t: 'Ethereum nodes, and your DV', d: 'Run execution and consensus clients, and your node of a distributed validator, in the same local cluster.' },
+  { t: 'Buy from other sellers', d: "Pay for another seller's inference per request and route it to your agents.", href: `${links.docs}/obol-stack/buying-services`, linkText: 'Buying services in the docs' },
+  { t: 'Ethereum nodes, and your DV', d: 'Run execution and consensus clients, and your node of a distributed validator, in the same local cluster.', href: `${links.docs}/obol-stack/installing-networks`, linkText: 'Installing networks in the docs' },
 ];
 ---
-<Base title="Obol Stack" header="stack" bodyClass="theme-stack" description="Run Ethereum infrastructure and the agents that use it on your own machine: nodes, an agent with a wallet, a public tunnel and x402 per-request payments in one install.">
+<Base title="Obol Stack" header="stack" bodyClass="theme-stack" description="Run Ethereum nodes and the agents that use them on your own machine: an agent with a wallet, a public tunnel and x402 payments, in one install.">
   <section class="hero" aria-labelledby="stack-h">
     <Aurora strength="hero" />
     <div class="wrap hero-in">
@@ -33,6 +33,7 @@ const caps = [
           <p class="cap-n mono">{String(i + 1).padStart(2, '0')}</p>
           <h3 class="cap-t">{c.t}</h3>
           <p class="body">{c.d}</p>
+          {c.href && <p class="cap-l"><a class="lnk ext" href={c.href}>{c.linkText}</a></p>}
         </li>
       ))}
     </ol>
@@ -59,9 +60,9 @@ const caps = [
       <div>
         <p class="eyebrow">Distributed validators</p>
         <h2 class="h3" id="dv-h">Run your part of a distributed validator.</h2>
-        <p class="body dv-p">Join a cluster from a Launchpad invite and the Stack runs your DV node next to your agents. The other operators in your cluster run theirs on their own machines.</p>
+        <p class="body dv-p">Join a cluster from a <a class="lnk ext" href={links.launchpad}>Launchpad invite</a> and the Stack runs your DV node next to your agents. The other operators in your cluster run theirs on their own machines.</p>
         <div class="actions dv-a">
-          <a class="btn btn-light ext" href={links.docs}>Read the quickstart</a>
+          <a class="btn btn-light ext" href={`${links.docs}/obol-stack/quickstart`}>Read the quickstart</a>
           <a class="btn btn-ghost ext" href={links.stackRepo}>GitHub</a>
         </div>
       </div>
@@ -97,6 +98,7 @@ const caps = [
   .cap { background: var(--s1); border: 1px solid var(--ln); border-radius: var(--radius); padding: 26px; }
   .cap-n { font-size: 12px; color: var(--lilac); letter-spacing: 0.1em; }
   .cap-t { font-size: 20px; margin: 14px 0 8px; }
+  .cap-l { margin-top: 12px; font-size: 15px; }
 
   .x402-wrap { padding-bottom: 24px; }
   .x402 { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; background: var(--s1); border: 1px solid var(--ln); border-radius: 24px; padding: clamp(24px, 4vw, 56px); }

@@ -21,8 +21,8 @@ const isCurrent = (href?: string) => !!href && href !== '/' && current.startsWit
                 <ul class="menu-panel">
                   {g.items!.map((i) => (
                     <li>
-                      <a href={i.href} class:list={[i.external && 'ext']} aria-current={isCurrent(i.href) ? 'page' : undefined}>
-                        <span class="menu-label">{i.label}</span>
+                      <a href={i.href} aria-current={isCurrent(i.href) ? 'page' : undefined}>
+                        <span class:list={['menu-label', i.external && 'ext']}>{i.label}</span>
                         {i.desc && <span class="menu-desc">{i.desc}</span>}
                       </a>
                     </li>
