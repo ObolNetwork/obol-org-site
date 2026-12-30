@@ -1,0 +1,96 @@
+---
+// Post-quantum readiness. Honest about status: what is measured today versus
+// what is planned to ship with Ethereum's post-quantum upgrade.
+import { links } from '../data/site';
+---
+<section class="wrap section pq" aria-labelledby="pq-h">
+  <div class="pq-box">
+    <div class="pq-copy">
+      <p class="eyebrow">Next · Post-quantum Ethereum</p>
+      <h2 class="h3" id="pq-h">Distributed validators carry over to post-quantum Ethereum.</h2>
+      <p class="body pq-p">Ethereum plans to move validators from BLS to hash-based signatures. Charon is being prepared to move with it: clusters generate their post-quantum keys together, so no one ever holds a whole key, and sign as a threshold, just as they do today.</p>
+      <dl class="pq-status">
+        <div>
+          <dt class="mono">Prototype</dt>
+          <dd>Dealerless key generation at 2-of-3, 3-of-4 and 3-of-5, in an experimental open-source library.</dd>
+        </div>
+        <div>
+          <dt class="mono">Prototype</dt>
+          <dd>A cluster's combined output is a standard signature, so the chain sees an ordinary validator.</dd>
+        </div>
+        <div>
+          <dt class="mono pq-planned">Planned</dt>
+          <dd>Post-quantum support in Charon, shipping with Ethereum's post-quantum upgrade.</dd>
+        </div>
+      </dl>
+      <div class="pq-links">
+        <a class="btn btn-ghost ext" href={links.pqPost}>Read the research on ethresear.ch</a>
+        <a class="lnk ext" href={links.pqdv}>pqdv on GitHub</a>
+      </div>
+    </div>
+
+    <figure class="pq-fig">
+      <svg viewBox="0 0 480 400" role="img" aria-label="Today a validator signs with a BLS key split across operators. In research, a hash-based key is a tree of one-time private keys, and each operator holds only a share of each private key." class="pq-svg">
+        <!-- Today -->
+        <text x="20" y="26" class="pq-lab">Today · BLS</text>
+        <path d="M120 44l34 19.5v39L120 122l-34-19.5v-39z" class="pq-hex" />
+        <g class="pq-solid"><path d="M44 58L86 72M44 108L86 94M196 58L154 72M196 108L154 94" /></g>
+        <g class="pq-node"><circle cx="36" cy="56" r="9" /><circle cx="36" cy="110" r="9" /><circle cx="204" cy="56" r="9" /><circle cx="204" cy="110" r="9" /></g>
+        <text x="300" y="80" class="pq-txt">One key in shares.</text>
+        <text x="300" y="100" class="pq-txt">Threshold signing.</text>
+
+        <!-- Research -->
+        <rect x="8" y="148" width="464" height="244" rx="14" class="pq-frame" />
+        <text x="24" y="176" class="pq-lab">Research · leanXMSS</text>
+        <g class="pq-edge">
+          <path d="M240 196L360 244M120 244L60 292M360 244L300 292M360 244L420 292M60 292L30 340M60 292L90 340M180 292L210 340M300 292L270 340M300 292L330 340M420 292L390 340M420 292L450 340" />
+        </g>
+        <g class="pq-hi"><path d="M240 196L120 244L180 292L150 340" /></g>
+        <g class="pq-box-n">
+          <rect x="350" y="234" width="20" height="20" rx="4" /><rect x="50" y="282" width="20" height="20" rx="4" /><rect x="290" y="282" width="20" height="20" rx="4" /><rect x="410" y="282" width="20" height="20" rx="4" />
+          <rect x="21" y="331" width="18" height="18" rx="3" /><rect x="81" y="331" width="18" height="18" rx="3" /><rect x="201" y="331" width="18" height="18" rx="3" /><rect x="261" y="331" width="18" height="18" rx="3" /><rect x="321" y="331" width="18" height="18" rx="3" /><rect x="381" y="331" width="18" height="18" rx="3" /><rect x="441" y="331" width="18" height="18" rx="3" />
+        </g>
+        <g class="pq-box-hi">
+          <rect x="228" y="184" width="24" height="24" rx="5" /><rect x="110" y="234" width="20" height="20" rx="4" /><rect x="170" y="282" width="20" height="20" rx="4" />
+          <rect x="141" y="331" width="18" height="18" rx="3" class="pq-leaf" />
+        </g>
+        <g class="pq-shares"><path d="M118 376L150 349M150 376L150 349M182 376L150 349" /></g>
+        <g class="pq-node"><circle cx="114" cy="380" r="6" /><circle cx="150" cy="380" r="6" /><circle cx="186" cy="380" r="6" /></g>
+      </svg>
+      <figcaption class="pq-cap">A hash-based key is a tree of one-time private keys, used one at a time. In research so far, each operator holds only a share of each private key.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .pq { padding-top: 72px; }
+  .pq-box {
+    display: flex; flex-wrap: wrap; gap: 48px; align-items: center;
+    padding: clamp(24px, 4vw, 56px); border: 1px solid var(--ln); border-radius: 24px;
+  }
+  .pq-copy { flex: 1 1 460px; min-width: 0; }
+  .pq-fig { flex: 1 1 380px; min-width: 0; margin: 0; background: var(--s1); border: 1px solid var(--ln); border-radius: 18px; padding: 20px 20px 16px; }
+  .pq-p { margin-top: 20px; font-size: 18px; }
+  .pq-status { margin: 28px 0 0; display: flex; flex-direction: column; gap: 14px; }
+  .pq-status div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: baseline; }
+  .pq-status dt { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gt); }
+  .pq-status dt.pq-planned { color: var(--bd); }
+  .pq-status dd { margin: 0; color: var(--tx); font-size: 16px; line-height: 1.5; }
+  .pq-links { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-top: 32px; }
+  @media (max-width: 480px) { .pq-status div { grid-template-columns: 1fr; gap: 2px; } }
+
+  .pq-svg { display: block; width: 100%; height: auto; }
+  .pq-lab { font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; fill: var(--bd); }
+  .pq-txt { font-family: var(--font); font-size: 15px; fill: var(--bd); }
+  .pq-hex { fill: var(--s2); stroke: var(--sig); stroke-width: 2; }
+  .pq-solid path { stroke: var(--sig); stroke-width: 1.5; fill: none; }
+  .pq-node circle { fill: var(--s2); stroke: var(--sig); stroke-width: 1.5; }
+  .pq-frame { fill: none; stroke: var(--bd); stroke-width: 1.2; stroke-dasharray: 6 6; }
+  .pq-edge path { stroke: var(--ln); stroke-width: 1.5; fill: none; }
+  .pq-hi path { stroke: var(--sig); stroke-width: 2; fill: none; }
+  .pq-box-n rect { fill: var(--s2); stroke: var(--ln); stroke-width: 1.5; }
+  .pq-box-hi rect { fill: var(--s2); stroke: var(--sig); stroke-width: 2; }
+  .pq-box-hi .pq-leaf { fill: var(--sig); }
+  .pq-shares path { stroke: var(--sig); stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
+  .pq-cap { margin-top: 8px; padding: 12px 4px 0; border-top: 1px solid var(--ln); font-size: 14px; color: var(--bd); line-height: 1.5; }
+</style>

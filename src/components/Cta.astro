@@ -1,0 +1,23 @@
+---
+// Closing call to action used at the foot of most pages.
+interface Props { title: string; text?: string }
+const { title, text } = Astro.props;
+---
+<section class="wrap cta-wrap">
+  <div class="cta">
+    <div class="cta-copy">
+      <h2 class="h3">{title}</h2>
+      {text && <p class="body cta-p">{text}</p>}
+    </div>
+    <div class="actions"><slot /></div>
+  </div>
+</section>
+<style>
+  .cta-wrap { padding-bottom: 96px; }
+  .cta {
+    display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between;
+    padding: 56px clamp(24px, 5vw, 64px); border: 1px solid var(--ln); border-radius: 24px; background: var(--s1);
+  }
+  .cta-copy { max-width: 640px; }
+  .cta-p { margin-top: 10px; }
+</style>

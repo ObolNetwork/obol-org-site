@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { ogFor } from '../data/og.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'en' | 'ko';
+  header?: 'default' | 'stack';
+  image?: string;
+  imageAlt?: string;
+  /** Pages with an English and a Korean version (/ and /kr) list both, plus x-default. */
+  bilingual?: boolean;
+  noindex?: boolean;
+  /** Structured data, emitted as a non-executed application/ld+json block (allowed by the CSP). */
+  jsonLd?: object;
+  bodyClass?: string;
+}
+const {
+  title, description, lang = 'en', header = 'default', bilingual, noindex, jsonLd, bodyClass,
+} = Astro.props;
+// build.format 'file' makes Astro.url end in .html; the served, canonical URL has no extension.
+const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+// Share image: one per page from src/data/og.mjs, unless the page passes its own.
+const og = ogFor(cleanPath === '/' ? 'home' : cleanPath.slice(1));
+const image = Astro.props.image ?? og.image;
+const imageAlt = Astro.props.imageAlt ?? og.alt;
+const canonical = new URL(cleanPath, Astro.site);
+const ld = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
+const ogImage = new URL(image, Astro.site);
+const fullTitle = title === 'Obol' ? 'Obol: securing and powering the Ethereum economy' : `${title} | Obol`;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {bilingual && <link rel="alternate" hreflang="en" href={new URL('/', Astro.site)} />}
+    {bilingual && <link rel="alternate" hreflang="ko" href={new URL('/kr', Astro.site)} />}
+    {bilingual && <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />}
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#091011" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Obol" />
+    <meta property="og:locale" content={lang === 'ko' ? 'ko_KR' : 'en_US'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@Obol_Collective" />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {ld && <script is:inline type="application/ld+json" set:html={ld} />}
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">{lang === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}</a>
+    <Header current={Astro.url.pathname} variant={header} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

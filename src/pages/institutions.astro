@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import { links, audits } from '../data/site';
+import { getStats, formatEth } from '../data/stats';
+
+const stats = await getStats();
+const benefits: { t: string; d: string; href?: string; linkText?: string }[] = [
+  { t: 'Slashing risk mitigation', d: 'Duties are distributed across multiple independent nodes, and no single node holds the whole key.' },
+  { t: 'High availability by design', d: 'A distributed validator keeps operating even if a third of its nodes go offline.' },
+  { t: 'Flexible operator model', d: 'Multi-operator clusters remove single points of failure and spread risk across teams.' },
+  { t: 'Works with your setup', d: 'Charon is middleware: it slots into existing staking infrastructure and validator clients.', href: `${links.docs}/learn/charon/intro`, linkText: 'How Charon works, in the docs' },
+];
+const quotes = [
+  { name: 'Yves Holenstein', text: 'After evaluating options, we were impressed by how well Obol DVs performed across varied technical and market conditions. Clients value the reliability and simplicity of our staking service, which consistently delivers rewards above industry benchmarks. Deploying Obol DVs gives them added confidence.' },
+  { name: 'Stefan Schmitt', text: 'Obol’s distributed validator technology is reshaping staking by prioritizing decentralization and security. It addresses key challenges for blockchain networks, reducing single points of failure and enabling scalable, resilient systems. Obol is building a stronger foundation for blockchain’s future.' },
+  { name: 'Roch Brzezinski', text: 'Obol is pushing staking forward with secure, decentralized technology ready for broad adoption. It lowers risk, improves performance, and brings both institutions and solo stakers into the fold. Built by respected Ethereum OGs, they’re clearly focused on strengthening the network long-term.' },
+];
+// Mainnet comparison as published on the previous site. Effectiveness is Rated's RAVER score.
+const perf = [
+  { m: 'Effectiveness (RAVER)', legacy: '97.35%', dv: '98.63%' },
+  { m: 'Uptime', legacy: '99.8%', dv: '100%' },
+  { m: 'Correctness', legacy: '98.8%', dv: '99.4%' },
+];
+---
+<Base title="Institutions" description="Institutions choose Obol distributed validators for fault tolerance, key security and performance, backed by SOC 2 Type 1 and independent audits.">
+  <PageHero eyebrow="Institutions" title="Staking infrastructure your risk team can sign off on." lead="The world’s top staking operators run Obol distributed validators. They remove the single points of failure in a validator: one machine, one key, one client, one operator.">
+    <a class="btn btn-primary ext" href="https://hubs.ly/Q03tPdZc0">Request the institutional primer</a>
+    <a class="btn btn-ghost ext" href={links.contact}>Book a demo</a>
+  </PageHero>
+
+  <section class="band" aria-labelledby="assure-h">
+    <div class="wrap section-tight">
+      <h2 class="h3" id="assure-h">Assurance you can hand to your auditors</h2>
+      <div class="grid-auto assure">
+        <div class="card"><p class="eyebrow">Controls</p><h3 class="t">SOC 2 Type 1</h3><p class="body">Controls and policies reviewed by an independent auditor.</p><a class="lnk ext" href={links.trust}>Trust Center</a></div>
+        <div class="card"><p class="eyebrow">Code</p><h3 class="t">Independently audited</h3><p class="body">Charon reviewed by {audits.map((a) => a.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p><span class="assure-links"><a class="lnk" href="/charon_threat_model.pdf">Threat model</a><a class="lnk ext" href={`${links.docs}/advanced-and-troubleshooting/security/overview`}>Security overview</a></span></div>
+        <div class="card"><p class="eyebrow">Track record</p><h3 class="t num">{formatEth(stats.ethStaked)} ETH</h3><p class="body">Secured by Obol distributed validators on mainnet, with zero slashings.</p><a class="lnk ext" href={links.defillama} target="_blank" rel="noopener">Compare on DefiLlama</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="ben-h">
+    <h2 class="h2 ben-h" id="ben-h">Best-in-class performance and security.</h2>
+    <div class="grid-auto">
+      {benefits.map((b) => <div class="card-plain"><h3 class="t">{b.t}</h3><p class="body">{b.d}</p>{b.href && <p class="ben-l"><a class="lnk ext" href={b.href}>{b.linkText}</a></p>}</div>)}
+    </div>
+  </section>
+
+  <section class="wrap section-tight" aria-labelledby="perf-h">
+    <div class="perf">
+      <div class="perf-copy">
+        <h2 class="h3" id="perf-h">Distributed validators outperform single-operator validators on mainnet.</h2>
+        <p class="body perf-p">Independent reports from Athena and Miga Labs compare DV performance with legacy validators.</p>
+        <p class="perf-links"><a class="lnk" href="/athena_performance_report.pdf">Athena report</a> <a class="lnk" href="/miga_labs_performance_report.pdf">Miga Labs report</a></p>
+      </div>
+      <table class="perf-tab num">
+        <caption class="note perf-cap">Mainnet averages as previously published on obol.org.</caption>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Legacy</th><th scope="col">Distributed</th></tr></thead>
+        <tbody>
+          {perf.map((r) => <tr><th scope="row">{r.m}</th><td>{r.legacy}</td><td class="dv">{r.dv}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="q-h">
+    <h2 class="h3" id="q-h">What operators say</h2>
+    <div class="grid-auto quotes">
+      {quotes.map((q) => <figure class="quote"><blockquote class="body">“{q.text}”</blockquote><figcaption>{q.name}</figcaption></figure>)}
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="rep-h">
+    <div class="wrap section-tight">
+      <h2 class="h3" id="rep-h">Research and reports</h2>
+      <div class="grid-auto reps">
+        <a class="card doc" href="/ethereum-institutional-staking-survey-results.pdf"><span class="eyebrow">Survey · Sep 2025</span><span class="doc-t">Results from the Ethereum Institutional Staking Survey</span><span class="lnk">Read the PDF</span></a>
+        <a class="card doc" href="/Built_for_Insto.pdf"><span class="eyebrow">Guide</span><span class="doc-t">Built for institutions</span><span class="lnk">Read the PDF</span></a>
+        <a class="card doc" href="/Cluster_as_a_Service.pdf"><span class="eyebrow">Guide</span><span class="doc-t">Cluster as a service</span><span class="lnk">Read the PDF</span></a>
+      </div>
+      <p class="body member">Obol is a founding member of the Staking Summit, the Node Operator Risk Standard (NORS) and the Proof of Stake Alliance (POSA).</p>
+    </div>
+  </section>
+
+  <Cta title="Ready to explore what Obol can do for you?">
+    <a class="btn btn-primary ext" href={links.contact}>Book a demo</a>
+    <a class="btn btn-ghost ext" href="https://hubs.ly/Q03tPdZc0">Request the primer</a>
+  </Cta>
+</Base>
+
+<style>
+  .assure { margin-top: 28px; }
+  .assure .card { display: flex; flex-direction: column; gap: 8px; }
+  .assure .eyebrow { margin: 0; font-size: 12px; }
+  .assure .lnk { margin-top: auto; padding-top: 8px; }
+  .assure-links { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .assure .assure-links .lnk { margin-top: 0; padding-top: 0; }
+  .t { font-size: 20px; margin-bottom: 8px; }
+  .ben-h { margin-bottom: 36px; max-width: 760px; }
+  .ben-l { margin-top: 12px; font-size: 15px; }
+  .perf { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; }
+  .perf-copy { flex: 1 1 380px; }
+  .perf-p { margin-top: 14px; }
+  .perf-links { margin-top: 14px; display: flex; gap: 20px; flex-wrap: wrap; }
+  .perf-tab { flex: 1 1 380px; border-collapse: collapse; font-size: 16px; }
+  .perf-tab th, .perf-tab td { padding: 14px 12px; border-bottom: 1px solid var(--ln); text-align: right; }
+  .perf-tab th[scope='row'], .perf-tab thead th:first-child { text-align: left; font-weight: 400; color: var(--bd); }
+  .perf-tab thead th { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bd); font-weight: 400; }
+  .perf-cap { caption-side: bottom; text-align: left; padding-top: 10px; }
+  .perf-tab .dv { color: var(--gt); font-weight: 600; }
+  .quotes { margin-top: 28px; }
+  .quote { margin: 0; padding: 28px; border: 1px solid var(--ln); border-radius: var(--radius); display: flex; flex-direction: column; gap: 16px; }
+  .quote blockquote { margin: 0; }
+  .quote figcaption { margin-top: auto; font-weight: 600; }
+  .reps { margin-top: 28px; }
+  .doc { display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
+  .doc:hover { border-color: var(--gt); opacity: 1; }
+  .doc .eyebrow { margin: 0; font-size: 12px; }
+  .doc-t { font-size: 19px; font-weight: 600; }
+  .doc .lnk { margin-top: auto; }
+  .member { margin-top: 32px; }
+</style>

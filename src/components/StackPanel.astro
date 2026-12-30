@@ -1,0 +1,56 @@
+---
+// Homepage "Power" section: the one aurora moment on the DV pages. Dark in both themes.
+import Aurora from './Aurora.astro';
+---
+<section class="sp-outer" aria-labelledby="sp-h">
+  <div class="wrap">
+    <div class="sp">
+      <Aurora />
+      <div class="sp-in">
+        <div class="sp-copy">
+          <p class="eyebrow sp-eyebrow">Power · Obol Stack</p>
+          <h2 class="h2" id="sp-h">Ethereum infrastructure your agents can run, and charge for.</h2>
+          <p class="sp-p">Install once to get a local stack with Ethereum nodes, a wallet for your agent, a public tunnel and x402 payments, so what you build can charge per request.</p>
+          <ul class="sp-tiles">
+            <li>Local nodes and RPC</li><li>An agent with a wallet</li><li>Public tunnel</li><li>x402 micropayments</li>
+          </ul>
+          <p class="sp-more"><a href="/stack">Explore the Obol Stack &rarr;</a></p>
+        </div>
+        <div class="sp-term" role="img" aria-label="Terminal: install the Obol Stack, start it, check the tunnel and sell a demo endpoint.">
+          <div class="sp-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+<pre class="mono sp-pre" aria-hidden="true"><span class="d">$</span> curl -fsSL https://stack.obol.org | bash
+<span class="d">$</span> obol stack init &amp;&amp; obol stack up
+<span class="ok">&#10003;</span> stack running · agent ready
+<span class="d">$</span> obol tunnel status
+<span class="ok">&#10003;</span> public URL live
+<span class="d">$</span> obol sell demo
+<span class="ok">&#10003;</span> endpoint priced via x402</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sp-outer { padding-block: 0; }
+  .sp { position: relative; overflow: hidden; border-radius: 28px; background: #0b0a16; color: #eeeafb; isolation: isolate; }
+  .sp-in { position: relative; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding: 80px clamp(24px, 5vw, 72px); }
+  .sp-copy { flex: 1 1 440px; min-width: 0; }
+  .sp-eyebrow { color: #e6deff; }
+  .sp-p { margin-top: 24px; font-size: 18px; line-height: 1.6; color: #d6d0ee; }
+  .sp-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; font-size: 15px; }
+  .sp-tiles li { padding: 14px 16px; border-radius: 12px; background: rgba(11, 10, 22, 0.55); border: 1px solid rgba(255, 255, 255, 0.14); }
+  .sp-more { margin-top: 28px; }
+  .sp-more a { color: #c9b8ff; font-weight: 600; }
+  .sp-term { flex: 1 1 440px; min-width: 0; background: rgba(8, 7, 18, 0.86); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; overflow: hidden; }
+  .sp-dots { display: flex; gap: 7px; padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+  .sp-dots span { width: 10px; height: 10px; border-radius: 50%; background: #3a3550; }
+  .sp-pre { margin: 0; padding: 22px 22px 26px; font-size: 14px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; color: #d9d3f0; }
+  .sp-pre .d { color: #8d84b0; }
+  .sp-pre .ok { color: #2fe4ab; }
+  @media (max-width: 640px) {
+    .sp { border-radius: 20px; }
+    .sp-in { padding: 48px 20px; }
+    .sp-tiles { grid-template-columns: 1fr; }
+  }
+</style>

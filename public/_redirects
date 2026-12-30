@@ -1,0 +1,10 @@
+# Old Framer paths. 301 so links and search rankings carry over.
+/product-suite-dvs   /distributed-validators   301
+/learn-dvs           /distributed-validators   301
+/learn               /distributed-validators   301
+/launchpad           /distributed-validators   301
+/node-operators      /operators                301
+/home-stakers        /operators#home           301
+/eth-holders         /stakers                  301
+/dashboard           https://grafana.monitoring.gcp.obol.tech/public-dashboards/3a8d8dd38b7140e6828f22eab7d897ec   301
+/institutional-survey https://app-na1.hubspotdocuments.com/documents/50060267/view/1489540175?accessId=5cbae4 301

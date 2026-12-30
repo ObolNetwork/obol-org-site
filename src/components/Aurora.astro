@@ -1,0 +1,26 @@
+---
+// The aurora: three blurred colour fields drifting slowly. Decorative only.
+interface Props { strength?: 'panel' | 'hero' }
+const { strength = 'panel' } = Astro.props;
+---
+<div class:list={['aur-field', `aur-${strength}`]} aria-hidden="true">
+  <span class="aur aur-a"></span><span class="aur aur-b"></span><span class="aur aur-c"></span>
+</div>
+<style>
+  .aur-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .aur { position: absolute; border-radius: 50%; filter: blur(80px); will-change: transform; }
+  .aur-a { width: 52%; height: 90%; left: -10%; top: -30%; background: #7b4dff; opacity: 0.7; }
+  .aur-b { width: 46%; height: 80%; right: -8%; top: 5%; background: #17c6d8; opacity: 0.5; }
+  .aur-c { width: 40%; height: 70%; left: 32%; bottom: -45%; background: #2fe4ab; opacity: 0.32; }
+  .aur-hero .aur-a { opacity: 0.75; }
+  @media (prefers-reduced-motion: no-preference) {
+    .aur { animation: aur-drift 20s ease-in-out infinite alternate; }
+    .aur-b { animation-delay: -7s; }
+    .aur-c { animation-delay: -13s; }
+  }
+  @keyframes aur-drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(6%, -6%) scale(1.15); }
+  }
+  @media (max-width: 640px) { .aur { filter: blur(56px); } }
+</style>

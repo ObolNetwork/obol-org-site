@@ -1,0 +1,13 @@
+---
+// The Obol wordmark from public/obol.svg, with the letters in currentColor so it
+// works in both themes. `id` keeps gradient ids unique when used twice on a page.
+import raw from '../../public/obol.svg?raw';
+interface Props { id?: string; height?: number }
+const { id = 'h', height = 26 } = Astro.props;
+const width = Math.round((103 / 24) * height);
+const svg = raw
+  .replace(/fill="#F4F3EC"/g, 'fill="currentColor"')
+  .replace(/paint(\d)_linear_580_11026/g, `obol-${id}-g$1`)
+  .replace(/width="103" height="24"/, `width="${width}" height="${height}" aria-hidden="true" focusable="false"`);
+---
+<Fragment set:html={svg} />

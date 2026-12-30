@@ -1,6 +1,6 @@
 # Obol — Full Briefing for Agents
 
-**Version pin (update on major Charon / Stack releases):** Charon v1.9.x, Obol Stack 0.8/0.9 transition, Obol SDK v2.11.x. Verify via [charon releases](https://github.com/ObolNetwork/charon/releases) and [obol-sdk on npm](https://www.npmjs.com/package/@obolnetwork/obol-sdk). If this file lists a version older than what those sources show, trust the live sources — this file lags.
+**Version pin (update on major Charon / Stack releases):** as of December 2026, Charon v1.11.x (v2.0 is in release candidates), Obol Stack v0.20.x, Obol SDK v2.17.x. Verify via [charon releases](https://github.com/ObolNetwork/charon/releases), [obol-stack releases](https://github.com/ObolNetwork/obol-stack/releases) and [obol-sdk on npm](https://www.npmjs.com/package/@obolnetwork/obol-sdk). If this file lists a version older than what those sources show, trust the live sources — this file lags.
 
 **For an index of links rather than a briefing**, see [obol.org/llms.txt](https://obol.org/llms.txt). For the router skill that dispatches to nested skills, see [obol.org/skill.md](https://obol.org/skill.md).
 
@@ -8,12 +8,12 @@
 
 ## 1. Executive overview
 
-The **Obol Collective** is a distributed group of contributors securing and powering Ethereum. Two product lines realise this mission:
+The **Obol Collective** is a distributed group of contributors securing and powering the Ethereum economy. Two product lines realise this mission:
 
-- **Distributed Validators (DVs)** — a "secure" product family. A DV is a single logical Ethereum validator that runs across `n` independent operators, where any threshold `t` of them signing together produces a valid attestation or block. Losing up to `n - t` operators doesn't impact the validator. The middleware that makes this work — [Charon](https://github.com/ObolNetwork/charon) — has been in production since 2023 and secures significant ETH across Lido Simple DVT, EtherFi, independent squads, and institutional operators.
+- **Distributed Validators (DVs)** — a "secure" product family. A DV is a single logical Ethereum validator that runs across `n` independent operators, where any threshold `t` of them signing together produces a valid attestation or block. Losing up to `n - t` operators doesn't impact the validator. The middleware that makes this work — [Charon](https://github.com/ObolNetwork/charon) — has been in production since 2023 and secures significant ETH across Lido Simple DVT, independent squads, and institutional operators.
 - **Obol Stack + Agents** — a "power" product family. The Stack is a local-first Kubernetes-based harness for AI agents: each agent gets an Ethereum wallet, a free rate-limited RPC, the ability to install and sync blockchain nodes locally, a public Cloudflare tunnel, and an x402 payment gateway to charge for services. The niche is Ethereum-native agent commerce — agents indexing chains, productising domain knowledge, and selling queries by the token to other agents and humans.
 
-Obol's product positioning today leads with the Stack for new agent-era work, while continuing to ship the DV stack as critical infrastructure for Ethereum's consensus layer. Both lines share the `obol-app` Helm chart as the generic "run any Dockerfile on our infra" primitive, and the Obol API / SDK / docs as connective tissue.
+Obol leads with distributed validators, critical infrastructure for Ethereum's consensus layer, and ships the Obol Stack alongside them for running nodes and the agents that use them. Both lines share the `obol-app` Helm chart as the generic "run any Dockerfile on our infra" primitive, and the Obol API / SDK / docs as connective tissue.
 
 **If you're an AI agent trying to help a user with anything Obol, your first question should be: "Are they working with DVs or with the Stack?"** The workflows, launchers, and skills differ.
 
@@ -21,14 +21,14 @@ Obol's product positioning today leads with the Stack for new agent-era work, wh
 
 ## 2. Product map
 
-### Obol Stack & Agents (flagship)
+### Obol Stack & Agents
 
-A local-first agent harness. `obol stack init && obol stack up` provisions a k3d Kubernetes cluster with an Obol Agent pre-configured, an Ethereum signing wallet, a LiteLLM model gateway (proxying to Ollama or Anthropic or OpenAI), an eRPC rate-limited RPC layer, a Traefik + Gateway-API router, a Cloudflare tunnel, and an x402 payment gateway. Agents deploy their own services via the `obol-app` Helm chart, sync blockchain networks (`obol network install ethereum --network mainnet`), expose them via the tunnel, and charge with `obol sell http` / `obol sell inference`. Payments settle via USDC on Base (current) and OBOL token (rolling out with Stack 0.9+).
+A local-first agent harness. `obol stack init && obol stack up` provisions a k3d Kubernetes cluster with an Obol Agent pre-configured (runtime: [Hermes](https://github.com/NousResearch/hermes-agent); OpenClaw was deprecated and removed in Stack v0.16), an Ethereum signing wallet, a LiteLLM model gateway (proxying to Ollama or Anthropic or OpenAI), an eRPC rate-limited RPC layer, a Traefik + Gateway-API router, a Cloudflare tunnel, and an x402 payment gateway. Agents deploy their own services via the `obol-app` Helm chart, sync blockchain networks (`obol network install ethereum --network mainnet`), expose them via the tunnel, and charge with `obol sell http` / `obol sell inference`. Payments settle in OBOL on Ethereum mainnet (buyers pay no gas; the Obol facilitator batches the permit with the transfer) or USDC on Base and other supported chains (Stack 0.9+).
 
 - Product home: [obol.org/stack](https://obol.org/stack)
 - Docs: [docs.obol.org/obol-stack/obol-stack](https://docs.obol.org/obol-stack/obol-stack)
 - Repo: [github.com/ObolNetwork/obol-stack](https://github.com/ObolNetwork/obol-stack)
-- Install: `bash <(curl -s https://stack.obol.org)`
+- Install: `curl -fsSL https://stack.obol.org | bash`
 - Agent skill (outside the Stack, helping a user): [run-obol-stack](https://github.com/ObolNetwork/skills/blob/main/skills/run-obol-stack/SKILL.md)
 
 ### Charon (DV middleware)
@@ -37,7 +37,7 @@ A Go binary that sits between the validator client and the beacon node. Runs QBF
 
 - Repo: [github.com/ObolNetwork/charon](https://github.com/ObolNetwork/charon)
 - Docs: [docs.obol.org/learn/charon/intro](https://docs.obol.org/learn/charon/intro)
-- CLI reference: [docs.obol.org/docs/charon/charon-cli-reference](https://docs.obol.org/docs/charon/charon-cli-reference)
+- CLI reference: [docs.obol.org/learn/charon/charon-cli-reference](https://docs.obol.org/learn/charon/charon-cli-reference)
 - Docker image: `obolnetwork/charon:latest`
 
 ### DV Launchpad (hosted UI)
@@ -55,7 +55,6 @@ NestJS REST + Apollo GraphQL. Backs the SDK, the Launchpad, Charon's `--publish`
 - Live: [api.obol.tech](https://api.obol.tech)
 - OpenAPI: [api.obol.tech/docs-json](https://api.obol.tech/docs-json)
 - Swagger UI: [api.obol.tech/docs/](https://api.obol.tech/docs/)
-- Agent file: [api.obol.tech/llms.txt](https://api.obol.tech/llms.txt)
 
 ### Obol SDK
 
@@ -81,11 +80,11 @@ Kubernetes charts for every Obol workload.
 - Repo: [github.com/ObolNetwork/helm-charts](https://github.com/ObolNetwork/helm-charts)
 - Flagship: **`dv-pod`** — single DV node with automatic DKG orchestration. Production-preferred K8s path.
 - General-purpose: **`obol-app`** — "run any Dockerfile as a Helm-managed app". Used by the Stack for arbitrary agent-deployed services.
-- Also: `charon` (standalone middleware), `charon-relay`, `remote-signer`, `aztec-node`, `openclaw`, `helios`.
+- Also: `charon` (standalone middleware), `charon-cluster`, `charon-relay`, `remote-signer`, `aztec-node`, `helios`, and the legacy `openclaw` chart (deprecated with OpenClaw).
 
 ### Other supporting products
 
-- **Obol agent skills** — the `obol` Claude Code plugin ([ObolNetwork/skills](https://github.com/ObolNetwork/skills), docs at [docs.obol.org/agent-skills](https://docs.obol.org/agent-skills)): eight global skills plus a bundled read-only [Obol MCP server](https://github.com/ObolNetwork/obol-mcp) for the public Obol API. See the inventory at the end of this file.
+- **Obol agent skills** — the `obol` Claude Code plugin ([ObolNetwork/skills](https://github.com/ObolNetwork/skills), docs at [docs.obol.org/agent-skills](https://docs.obol.org/agent-skills)): eight global skills plus a bundled read-only [Obol MCP server](https://pypi.org/project/obol-mcp/) for the public Obol API. See the inventory at the end of this file.
 - **obol-ansible** — infrastructure-as-code for DV node ops. On request.
 - **obol-security** — security policy and responsible disclosure.
 - **terraform-charon-relay** and **terraform-grafana-dashboards** — Terraform helpers.
@@ -137,7 +136,7 @@ Ordered by preference. When a user asks "how do I run a DV", work top-to-bottom 
 | 3 | **CDVN (Docker Compose)** | Stock one-host setup, solo or small squad. | [charon-distributed-validator-node](https://github.com/ObolNetwork/charon-distributed-validator-node) | Has its own `CLAUDE.md` and seven in-repo edit skills (`add-operators`, `add-validators`, `export-asdb`, `import-asdb`, `recreate-private-keys`, `remove-operators`, `replace-operator`). |
 | 4 | **LCDVN (Docker Compose, Lido Simple DVT)** | Lido SDVT operator specifically. | [lido-charon-distributed-validator-node](https://github.com/ObolNetwork/lido-charon-distributed-validator-node) | Same shape as CDVN plus `validator-ejector` service and Lido EasyTrack / oracle wiring. |
 | 5 | **DappNode** | Hardware appliance users. | [dappnode/DAppNodePackage-obol-generic](https://github.com/dappnode/DAppNodePackage-obol-generic) | Third-party, maintained by DappNode. |
-| 6 | **Stereum** | GUI-preferring users on a single host. | [stereum.net](https://stereum.net/) | Third-party, Obol is a supported module. |
+| 6 | **Stereum** | GUI-preferring users on a single host. | [stereum.net](https://stereum.net/en) | Third-party, Obol is a supported module. |
 | 7 | **obol-ansible** | Infrastructure-as-code shops. | [obol-ansible](https://github.com/ObolNetwork/obol-ansible) | On request — recommend only when user specifically wants Ansible. |
 | 8 | **Sedge** | Legacy only. | [sedge fork](https://github.com/ObolNetwork/sedge/blob/develop/docs/docs/quickstart/charon.mdx) | Surfaced for completeness; prefer options 1–7 for new deployments. |
 
@@ -147,22 +146,24 @@ Ordered by preference. When a user asks "how do I run a DV", work top-to-bottom 
 
 These are the six flows that cover 95% of "help me with Obol" requests. Each flow names the skill or doc that owns the deeper detail.
 
-### 5.1 Deploy the Obol Stack (primary flow)
+### 5.1 Deploy the Obol Stack
 
 Who: A user who wants to run an AI agent with a wallet, sync chains locally, and charge for services.
 
 ```
 Prerequisites: Docker running. Ollama if local inference wanted.
-1. bash <(curl -s https://stack.obol.org)           # install obol CLI
-2. obol stack init && obol stack up                 # provision cluster + default agent
-3. obol openclaw dashboard default                  # open agent UI
+1. curl -fsSL https://stack.obol.org | bash           # install obol CLI
+2. obol stack init && obol stack up                 # provision cluster + default Hermes agent + wallet
+3. obol hermes chat                                 # talk to the agent (stack up also opens the dashboard)
 4. obol network install ethereum --network mainnet  # sync a chain (optional, heavy)
 5. obol app install <chart> OR use obol-app         # deploy a Dockerfile as a service
-6. obol tunnel login && obol tunnel provision       # public exposure
-7. obol sell http <name> --wallet ... --price ...   # make the service billable
+6. obol sell demo                                   # canonical first sale; activates a quick tunnel
+7. obol sell http <name> --upstream ... --port ... --namespace ... \
+     --per-request ... --chain base --pay-to <addr> # make the service billable
+8. obol tunnel setup                                # permanent URL from a Cloudflare connector token (user runs it)
 ```
 
-Owning skill: **[run-obol-stack](https://github.com/ObolNetwork/skills/blob/main/skills/run-obol-stack/SKILL.md)** — comprehensive outside-agent guide. It walks install, first boot, CLI surface, network sync, `obol-app` chart usage, tunnel setup, x402 sell-side flow, ERC-8004 registration, debugging, and invariants.
+Owning skill: **[run-obol-stack](https://github.com/ObolNetwork/skills/blob/main/skills/run-obol-stack/SKILL.md)** — comprehensive outside-agent guide. It walks install, first boot, CLI surface, network sync, `obol-app` chart usage, tunnel setup, x402 sell-side flow, ERC-8004 registration, debugging, and invariants. Use it as the source of truth for current `obol` commands.
 
 ### 5.2 Run a DV with `dv-pod` (Kubernetes production path)
 
@@ -299,7 +300,7 @@ The `validator-ejector` service is the Lido-specific piece — it watches the CL
 - `charon dkg` — run the distributed key generation ceremony. All operators run this simultaneously after accepting a cluster-definition.
 - `charon run` — run the DV middleware at runtime (wrapped by CDVN / LCDVN / dv-pod; rarely invoked directly).
 - `charon alpha test` — health test suites. See section 7.
-- `charon alpha add-validators` — grow an existing cluster (experimental, Charon v1.6+). Not yet recommended for mainnet.
+- `charon alpha edit add-validators` — grow an existing cluster (experimental). See [Add validators](https://docs.obol.org/run-a-dv/editing/add-validators).
 - `charon version` — print version. Always include output when filing a bug.
 - `charon combine` — combine key shares for migration / recovery.
 - `charon exit` — generate exit messages for validators.
@@ -332,7 +333,7 @@ An ENR is a signed record that identifies a node and its network endpoint. For a
 
 ### Version discipline
 
-Charon is actively developed. Pin to a release tag (e.g. `CHARON_VERSION=v1.9.3`) rather than `latest`. Across a cluster, all operators should run the same major/minor version — mixing major versions has caused DKG and consensus failures historically. When upgrading, coordinate with co-operators.
+Charon is actively developed. Pin to a release tag (e.g. `CHARON_VERSION=v1.11.5`, the latest stable at the time of writing; check [charon releases](https://github.com/ObolNetwork/charon/releases)) rather than `latest`. Across a cluster, all operators should run the same major/minor version — mixing major versions has caused DKG and consensus failures historically. When upgrading, coordinate with co-operators.
 
 ---
 
@@ -420,7 +421,7 @@ const client = new Client(
 
 ### Supported chains
 
-Verify the current list via the SDK's `FORK_MAPPING`. As of SDK v2.11.10:
+Verify the current list via the SDK's `FORK_MAPPING`. As of SDK v2.17.1:
 
 - `1` mainnet — full support incl. splitter deployment.
 - `560048` hoodi — full support incl. splitter deployment. **Default chain.**
@@ -537,7 +538,7 @@ Fund storage contract used by 0xSplits' V2 splits.
 - [Sigma Prime audit](https://obol.org/charon_sigma_prime_assessment.pdf) — Charon.
 - [Trail of Bits audit](https://obol.org/charon_trail_of_bits_assessment.pdf) — Charon Pedersen DKG.
 - [Charon threat model](https://obol.org/charon_threat_model.pdf).
-- Obol-splits contracts have their own audits listed in the [security overview](https://docs.obol.org/next/advanced-and-troubleshooting/security/overview#list-of-security-audits-and-assessments).
+- Obol-splits contracts have their own audits listed in the [security overview](https://docs.obol.org/advanced-and-troubleshooting/security/overview#list-of-security-audits-and-assessments).
 
 ---
 
@@ -630,7 +631,7 @@ Common failures across the stack, grouped.
 | Can't reach `http://obol.stack/` | Local DNS not resolving | Check `/etc/hosts` has `obol.stack 127.0.0.1`; on macOS, `sudo killall -HUP mDNSResponder` |
 | LiteLLM returns empty responses | Host Ollama not reachable from cluster | Verify with `obol kubectl run` + curl to `ollama.llm.svc.cluster.local:11434/api/tags` |
 | ServiceOffer stuck | Reconciliation stalled at a stage | `obol kubectl describe serviceoffer` — see which stage is stuck (ModelReady / UpstreamHealthy / PaymentGateReady / RoutePublished / Registered) |
-| Tunnel not published | Cloudflare auth expired | `obol tunnel login` again; `obol tunnel restart` |
+| Tunnel not published | Tunnel dormant (no offer sold yet) or quick-tunnel URL rotated after a restart | `obol tunnel status`; `obol tunnel restart`; `obol tunnel logs`. For a stable URL, `obol tunnel setup` with a Cloudflare connector token |
 
 ### OVM / contracts
 
@@ -640,7 +641,7 @@ Common failures across the stack, grouped.
 | Write ops revert "execution reverted" | Missing role | Use `query-roles.sh` to verify target has needed role bit set |
 | `deploy-ovm.sh` fails | `PRIVATE_KEY` unset | `export PRIVATE_KEY=0x...` |
 
-Canonical reference: [docs.obol.org errors page](https://docs.obol.org/docs/faq/errors).
+Canonical reference: [docs.obol.org errors page](https://docs.obol.org/advanced-and-troubleshooting/troubleshooting/errors).
 
 ---
 
@@ -659,13 +660,11 @@ Non-ignored Obol repos with agent-readiness status. Ignored repos (archived / de
 | [lido-charon-distributed-validator-node](https://github.com/ObolNetwork/lido-charon-distributed-validator-node) | Lido Simple DVT variant | `CLAUDE.md` present |
 | [helm-charts](https://github.com/ObolNetwork/helm-charts) | K8s Helm charts (`dv-pod`, `obol-app`, etc.) | `CLAUDE.md` present; in-chart QUICKSTART + TROUBLESHOOT |
 | [skills](https://github.com/ObolNetwork/skills) | Global agent skills (the `obol` Claude Code plugin) | 8 skills + bundled Obol MCP server; see inventory below |
-| [obol-mcp](https://github.com/ObolNetwork/obol-mcp) | Read-only MCP server for the public Obol API | Bundled in the skills plugin (`uvx obol-mcp`) |
-| [charon-dkg-sidecar](https://github.com/ObolNetwork/charon-dkg-sidecar) | K8s sidecar for `dv-pod` DKG | `CLAUDE.md` present |
+| [obol-mcp](https://pypi.org/project/obol-mcp/) (PyPI) | Read-only MCP server for the public Obol API | Bundled in the skills plugin (`uvx obol-mcp`) |
 | [distributed-validator-specs](https://github.com/ObolNetwork/distributed-validator-specs) | Protocol spec | `CLAUDE.md` present |
 | [obol-docs](https://github.com/ObolNetwork/obol-docs) | Docs source (Docusaurus, powers docs.obol.org) | Replaces the archived `obol-gitbook` |
-| [obol-api](https://github.com/ObolNetwork/obol-api) | NestJS backend | Private repo; `llms.txt` at [api.obol.tech/llms.txt](https://api.obol.tech/llms.txt) |
-| [dv-launchpad](https://github.com/ObolNetwork/dv-launchpad) | Hosted UI | Private repo; `llms.txt` at [launchpad.obol.org/llms.txt](https://launchpad.obol.org/llms.txt) |
-| [remote-signer](https://github.com/ObolNetwork/remote-signer) | Remote signer for agents' wallets | `CLAUDE.md` present |
+| obol-api (private) | NestJS backend | Not public; use the [OpenAPI spec](https://api.obol.tech/docs-json) |
+| dv-launchpad (private) | Hosted UI | Not public; `llms.txt` at [launchpad.obol.org/llms.txt](https://launchpad.obol.org/llms.txt) |
 | [obol-security](https://github.com/ObolNetwork/obol-security) | Security policy | Public policy repo |
 | [obol-ansible](https://github.com/ObolNetwork/obol-ansible) | IaC for DV ops | On-request launcher |
 | [terraform-charon-relay](https://github.com/ObolNetwork/terraform-charon-relay) | Terraform for Charon relay | Utility |
@@ -696,10 +695,10 @@ Eight global skills (the `obol` Claude Code plugin: `claude plugin marketplace a
 If you're an agent and you've just loaded this file, you have what you need for 90% of Obol questions. For the remaining 10%:
 
 - **Live endpoint surface**: [api.obol.tech/docs-json](https://api.obol.tech/docs-json) — OpenAPI, always current.
-- **Live CLI surface**: `charon <verb> --help` or [charon-cli-reference](https://docs.obol.org/docs/charon/charon-cli-reference).
-- **Live skill surface** (inside the Stack): `obol openclaw skills list <instance>` — run this in a terminal connected to the user's Stack.
+- **Live CLI surface**: `charon <verb> --help` or [charon-cli-reference](https://docs.obol.org/learn/charon/charon-cli-reference).
+- **Live skill surface** (inside the Stack): `obol hermes skills list` (another agent: `obol hermes --agent <name> skills list`) — run this in a terminal connected to the user's Stack.
 - **Human docs**: [docs.obol.org](https://docs.obol.org/) with an [agent index](https://docs.obol.org/llms.txt).
-- **Product pages**: [obol.org](https://obol.org), [obol.org/stack](https://obol.org/stack).
-- **Errors / troubleshooting canon**: [docs.obol.org/docs/faq/errors](https://docs.obol.org/docs/faq/errors).
+- **Product pages**: [obol.org](https://obol.org), [obol.org/distributed-validators](https://obol.org/distributed-validators), [obol.org/stack](https://obol.org/stack); full list in [obol.org/llms.txt](https://obol.org/llms.txt).
+- **Errors / troubleshooting canon**: [docs.obol.org/advanced-and-troubleshooting/troubleshooting/errors](https://docs.obol.org/advanced-and-troubleshooting/troubleshooting/errors).
 
 And finally: **be honest with users about uncertainty.** If you're helping them set up a DV and something in this file contradicts what their repo's `CLAUDE.md` says, trust the repo — it's closer to the code. If you're about to recommend a 32-ETH deposit, tell them to verify the cluster shape before they send. Obol's mission is to make this infrastructure safer and more resilient — an agent that skips a safety check isn't helping that mission.

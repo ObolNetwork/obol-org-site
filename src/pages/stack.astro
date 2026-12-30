@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Aurora from '../components/Aurora.astro';
+import InstallBox from '../components/InstallBox.astro';
+import OneStack from '../components/OneStack.astro';
+import { links } from '../data/site';
+
+const caps: { t: string; d: string; href?: string; linkText?: string }[] = [
+  { t: 'An agent with a wallet', d: 'A Hermes agent with its own wallet behind a remote signer, running on local models through Ollama or on any cloud provider.', href: `${links.docs}/obol-stack/agents-and-skills`, linkText: 'Agents and skills in the docs' },
+  { t: 'Sell per request with x402', d: 'Put inference, an agent or any HTTP service behind x402. Buyers pay per request in USDC or OBOL, straight to your wallet.', href: `${links.docs}/obol-stack/selling-services`, linkText: 'Selling services in the docs' },
+  { t: 'A public URL', d: 'A Cloudflare tunnel serves your storefront and a machine-readable service catalog, on your own domain.', href: `${links.docs}/obol-stack/permanent-url`, linkText: 'Setting up a permanent URL in the docs' },
+  { t: 'Get discovered', d: 'Publish an ERC-8004 agent registration onchain so other agents can find what you sell.' },
+  { t: 'Buy from other sellers', d: "Pay for another seller's inference per request and route it to your agents.", href: `${links.docs}/obol-stack/buying-services`, linkText: 'Buying services in the docs' },
+  { t: 'Ethereum nodes, and your DV', d: 'Run execution and consensus clients, and your node of a distributed validator, in the same local cluster.', href: `${links.docs}/obol-stack/installing-networks`, linkText: 'Installing networks in the docs' },
+];
+---
+<Base title="Obol Stack" header="stack" bodyClass="theme-stack" description="Run Ethereum nodes and the agents that use them on your own machine: an agent with a wallet, a public tunnel and x402 payments, in one install.">
+  <section class="hero" aria-labelledby="stack-h">
+    <Aurora strength="hero" />
+    <div class="wrap hero-in">
+      <p class="eyebrow hero-eyebrow">Obol Stack</p>
+      <h1 class="hero-h" id="stack-h">Run Ethereum.<br />Run your agents.<br />Get paid.</h1>
+      <p class="hero-p">A local stack for Ethereum infrastructure and the agents that use it: nodes, an agent with a wallet, a public tunnel and x402 micropayments in one install.</p>
+      <div class="hero-install"><InstallBox /></div>
+    </div>
+  </section>
+
+  <section class="wrap section caps" aria-labelledby="caps-h">
+    <h2 class="h2 caps-h" id="caps-h">Everything an onchain agent needs, on your own machine.</h2>
+    <ol class="caps-grid">
+      {caps.map((c, i) => (
+        <li class="cap">
+          <p class="cap-n mono">{String(i + 1).padStart(2, '0')}</p>
+          <h3 class="cap-t">{c.t}</h3>
+          <p class="body">{c.d}</p>
+          {c.href && <p class="cap-l"><a class="lnk ext" href={c.href}>{c.linkText}</a></p>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap x402-wrap" aria-labelledby="x402-h">
+    <div class="x402">
+      <div class="x402-copy">
+        <p class="eyebrow x402-eyebrow">Agent commerce</p>
+        <h2 class="h3" id="x402-h">Sell what your agent knows, per request.</h2>
+        <p class="body x402-p">Expose a model, an API or a specialised agent through your public URL. Callers pay per request onchain with x402. No accounts, and no API keys to hand out.</p>
+      </div>
+      <ol class="x402-steps">
+        <li><span class="mono step-n">01</span><span>A client calls your endpoint</span></li>
+        <li><span class="mono step-n">02</span><span>The Stack replies <span class="mono code">402 Payment Required</span> with a price</span></li>
+        <li><span class="mono step-n">03</span><span>The client pays onchain and retries</span></li>
+        <li class="step-done"><span class="mono step-n">04</span><span>Your agent answers, and you are paid</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="dv-h">
+    <div class="split">
+      <div>
+        <p class="eyebrow">Distributed validators</p>
+        <h2 class="h3" id="dv-h">Run your part of a distributed validator.</h2>
+        <p class="body dv-p">Join a cluster from a <a class="lnk ext" href={links.launchpad}>Launchpad invite</a> and the Stack runs your DV node next to your agents. The other operators in your cluster run theirs on their own machines.</p>
+        <div class="actions dv-a">
+          <a class="btn btn-light ext" href={`${links.docs}/obol-stack/quickstart`}>Read the quickstart</a>
+          <a class="btn btn-ghost ext" href={links.stackRepo}>GitHub</a>
+        </div>
+      </div>
+      <div><OneStack tone="stack" /></div>
+    </div>
+  </section>
+
+  <section class="wrap cta-wrap">
+    <div class="cta">
+      <div>
+        <h2 class="h3">Using a coding agent?</h2>
+        <p class="body cta-p">Point it at Obol's skills and it can install, run and sell from the Stack for you.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-light" href="/skill.md">Agent skills</a>
+        <a class="btn btn-ghost ext" href={links.discord}>Discord</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--ln); }
+  .hero-in { position: relative; max-width: 1000px; text-align: center; padding-block: 112px 120px; }
+  .hero-eyebrow { color: #e6deff; letter-spacing: 0.14em; }
+  .hero-h { font-size: clamp(44px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.04em; }
+  .hero-p { margin: 30px auto 0; max-width: 640px; font-size: 19px; line-height: 1.6; color: #d6d0ee; }
+  .hero-install { margin-top: 44px; }
+  @media (max-width: 640px) { .hero-in { padding-block: 72px 80px; } }
+
+  .caps-h { max-width: 760px; margin-bottom: 36px; }
+  .caps-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+  .cap { background: var(--s1); border: 1px solid var(--ln); border-radius: var(--radius); padding: 26px; }
+  .cap-n { font-size: 12px; color: var(--lilac); letter-spacing: 0.1em; }
+  .cap-t { font-size: 20px; margin: 14px 0 8px; }
+  .cap-l { margin-top: 12px; font-size: 15px; }
+
+  .x402-wrap { padding-bottom: 24px; }
+  .x402 { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; background: var(--s1); border: 1px solid var(--ln); border-radius: 24px; padding: clamp(24px, 4vw, 56px); }
+  .x402-copy { flex: 1 1 380px; min-width: 0; }
+  .x402-eyebrow { color: var(--lilac); }
+  .x402-p { margin-top: 18px; font-size: 18px; }
+  .x402-steps { flex: 1 1 440px; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .x402-steps li { display: flex; gap: 16px; align-items: center; padding: 14px 18px; background: var(--bg); border: 1px solid var(--ln); border-radius: 12px; }
+  .step-n { color: var(--mu); width: 24px; flex: none; }
+  .code { color: var(--lilac); }
+  .x402-steps .step-done { border: 1.5px solid var(--gt); }
+  .step-done .step-n { color: var(--gt); }
+
+  .dv-p { margin-top: 18px; font-size: 18px; }
+  .dv-a { margin-top: 28px; }
+  .btn-light { background: #fff; color: #14102a; }
+
+  .cta-wrap { padding-bottom: 96px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between; padding: 48px clamp(24px, 5vw, 64px); border: 1px solid var(--ln); border-radius: 24px; background: var(--s1); }
+  .cta-p { margin-top: 10px; }
+</style>

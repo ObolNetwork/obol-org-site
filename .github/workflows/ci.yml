@@ -1,0 +1,34 @@
+# Builds the site and runs scripts/check-dist.mjs (CSP, headers, links, asset parity).
+# Cloudflare Pages builds and deploys on its own; this check is what branch protection requires.
+name: Build and check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6.5.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci
+
+      - name: Verify registry signatures
+        run: npm audit signatures
+
+      - name: Build and check
+        run: npm run build

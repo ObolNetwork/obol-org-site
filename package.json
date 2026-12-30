@@ -1,0 +1,19 @@
+{
+  "name": "obol-org-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/check-dist.mjs",
+    "preview": "astro preview",
+    "check:dist": "node scripts/check-dist.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/dm-mono": "5.3.1",
+    "astro": "7.5.2"
+  }
+}

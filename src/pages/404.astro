@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page doesn't exist." noindex>
+  <section class="wrap section nf">
+    <p class="eyebrow">404</p>
+    <h1 class="h2">This page doesn't exist.</h1>
+    <p class="lead nf-p">It may have moved when the site was rebuilt. Try one of these.</p>
+    <div class="actions nf-a">
+      <a class="btn btn-primary" href="/">Home</a>
+      <a class="btn btn-ghost" href="/distributed-validators">Distributed validators</a>
+      <a class="btn btn-ghost" href="/stack">Obol Stack</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 60vh; }
+  .nf-p { margin-top: 20px; }
+  .nf-a { margin-top: 32px; }
+</style>

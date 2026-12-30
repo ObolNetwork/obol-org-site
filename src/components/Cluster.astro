@@ -1,0 +1,495 @@
+---
+// The cluster diagram: one validator run by four operators on different client
+// pairs; any three can sign.
+//
+// Without JavaScript it is a CSS animation (keyframes in cluster-anim.css):
+// operator 4 goes offline and the other three keep signing. With reduced motion
+// it is the still frame of that.
+//
+// With JavaScript it becomes interactive: each operator is a switch (an HTML
+// button over the diagram). One offline and the validator still signs; two and
+// it misses duties until one returns. A strip of recent duties records each
+// round. Unless `autoplay` is false, it takes one operator offline at a time on
+// its own until someone uses it, and picks up again after a quiet spell. A
+// pause button stops the motion (WCAG 2.2.2). With reduced motion there is no
+// autoplay and no movement, but the switches still work.
+import './cluster-anim.css';
+interface Props { lang?: 'en' | 'ko'; autoplay?: boolean }
+const { lang = 'en', autoplay = true } = Astro.props;
+const t = lang === 'ko'
+  ? {
+      label: '애니메이션 다이어그램: 네 운영자가 하나의 검증자를 운영합니다. 운영자 4가 오프라인이 되어도 셋이 서명하여 검증자는 계속 작동합니다.',
+      validator: '검증자', needs: '4개 중 3개 서명 필요', offline: '오프라인',
+      online: '검증자 온라인', all: '4/4 운영자 온라인 · 3개 필요', three: '3/4 서명 · 임계값 충족',
+      // new translation: everything below in this object
+      liveLabel: '다이어그램: 네 운영자가 하나의 검증자를 운영하며, 그중 셋이 서명하면 됩니다.',
+      down: '검증자 듀티 누락', missed: '듀티 누락', op: '운영자 {n}',
+      liveAll: '4/4 운영자 온라인 · 3개 필요\n운영자 하나가 오프라인이 되어도 듀티를 놓치지 않습니다.',
+      ok: '{n}/4 서명 · 임계값 충족\n운영자 하나가 다운되어도 검증자는 계속 서명합니다.',
+      fail: '{n}/4 온라인 · 임계값 미달\n운영자가 복귀할 때까지 듀티 누락. 슬래싱될 것은 없습니다.',
+      hint: '운영자를 선택해 오프라인으로 전환해 보세요', duties: '최근 듀티', pause: '애니메이션 일시정지',
+    }
+  : {
+      label: 'Animated diagram: four operators run one validator. Operator 4 goes offline and the other three still sign, so the validator keeps working.',
+      validator: 'Validator', needs: '3 of 4 to sign', offline: 'Offline',
+      online: 'Validator online', all: '4 of 4 operators online · 3 required', three: '3 of 4 signing · threshold met',
+      liveLabel: 'Diagram: four operators run one validator, and any three of them can sign.',
+      down: 'Validator missing duties', missed: 'duty missed', op: 'Operator {n}',
+      liveAll: '4 of 4 operators online · 3 required\nAny one of them can go offline without a missed duty.',
+      ok: '{n} of 4 signing · threshold met\nThe validator keeps signing with one operator down.',
+      fail: '{n} of 4 online · below threshold\nDuties missed until one returns. Nothing can be slashed.',
+      hint: 'Select an operator to switch it off', duties: 'Recent duties', pause: 'Pause animation',
+    };
+const ops = [
+  { n: 1, x: 90, y: 90, clients: 'Lighthouse · Geth' },
+  { n: 2, x: 470, y: 90, clients: 'Teku · Nethermind' },
+  { n: 3, x: 90, y: 390, clients: 'Lodestar · Besu' },
+  { n: 4, x: 470, y: 390, clients: 'Nimbus · Reth' },
+];
+const tickX = [260, 280, 300];
+const hex = 'M280 172l60 34v68l-60 34-60-34v-68z';
+const SLOTS = 20;
+const strings = JSON.stringify({ liveLabel: t.liveLabel, online: t.online, down: t.down, all: t.liveAll, ok: t.ok, fail: t.fail });
+// Every message the live caption can show, laid over each other invisibly so the
+// caption keeps the height of the longest and the diagram never jumps.
+const sizers = [t.liveAll, t.ok.replace('{n}', '3'), t.fail.replace('{n}', '2')];
+---
+<figure class="ca" data-ca data-autoplay={String(autoplay)} data-t={strings}>
+  <div class="ca-stage">
+    <svg viewBox="0 0 560 480" role="img" aria-label={t.label} class="ca-svg" data-svg>
+      <defs>
+        <pattern id="ca-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M28 0H0V28" fill="none" class="ca-gridline" />
+        </pattern>
+      </defs>
+      <rect width="560" height="480" fill="url(#ca-grid)" />
+
+      <g class="ca-nojs">
+        {ops.map((o) => <line x1={o.x} y1={o.y} x2="280" y2="240" class:list={['ca-line', o.n === 4 && 'ca-on']} />)}
+        <line x1="470" y1="390" x2="280" y2="240" class="ca-link-off ca-off" />
+        <circle r="6" class="ca-pulse ca-p1" />
+        <circle r="6" class="ca-pulse ca-p2" />
+        <circle r="6" class="ca-pulse ca-p3" />
+        <circle r="6" class="ca-pulse ca-p4" />
+        <circle cx="280" cy="240" r="62" class="ca-ring" />
+      </g>
+      <g class="ca-js">
+        {/* Each link: a green signal line that drains back to the operator when it goes
+            offline, and an amber dashed line that fades in behind it. */}
+        {ops.map((o) => (
+          <g class="ca-link" data-op={o.n}>
+            <line x1={o.x} y1={o.y} x2="280" y2="240" class="ca-link-a" />
+            <line x1={o.x} y1={o.y} x2="280" y2="240" pathLength="100" class="ca-link-g" />
+          </g>
+        ))}
+        {ops.map((o) => <g class="ca-lpw" data-op={o.n}><circle r="6" class="ca-lp" data-pulse={o.n} /></g>)}
+        {[3, 4].map((s) => <circle cx="280" cy="240" r="62" class="ca-lr" data-ring={s} />)}
+      </g>
+
+      <path d={hex} pathLength="100" class="ca-hex" />
+      <path d={hex} class="ca-js ca-hexflash" />
+      <text x="280" y="232" text-anchor="middle" class="ca-vlabel">{t.validator}</text>
+      <text x="280" y="254" text-anchor="middle" class="ca-vsub">{t.needs}</text>
+      <text x="280" y="254" text-anchor="middle" class="ca-js ca-vsub ca-vmiss">{t.missed}</text>
+      <g class="ca-ticks">
+        {tickX.map((x) => <circle cx={x} cy="276" r="6" />)}
+      </g>
+      <g class="ca-nojs ca-ticks-lit">
+        <circle cx="260" cy="276" r="6" class="ca-t1" /><circle cx="280" cy="276" r="6" class="ca-t2" /><circle cx="300" cy="276" r="6" class="ca-t3" />
+      </g>
+      <g class="ca-js">
+        {/* Tick k lights when the k-th online operator's share arrives; one circle per possible slot. */}
+        {tickX.map((x, i) => [1, 2, 3, 4].filter((s) => s > i).map((s) => (
+          <circle cx={x} cy="276" r="6" class="ca-lt" data-tick={i + 1} data-slot={s} />
+        )))}
+      </g>
+
+      {ops.map((o) => (
+        <g class="ca-op" data-op={o.n}>
+          <circle cx={o.x} cy={o.y} r="30" class="ca-js ca-burst" />
+          <circle cx={o.x} cy={o.y} r="30" class:list={['ca-node', o.n === 4 && 'ca-on']} />
+          {o.n === 4 && <circle cx={o.x} cy={o.y} r="30" class="ca-nojs ca-node-off ca-off" />}
+          <text x={o.x} y={o.y + 6} text-anchor="middle" class="ca-num">{o.n}</text>
+          <text x={o.x} y={o.y + 54} text-anchor="middle" class:list={['ca-clients', o.n === 4 && 'ca-on']}>{o.clients}</text>
+          {o.n === 4 && <text x={o.x} y={o.y + 54} text-anchor="middle" class="ca-nojs ca-clients ca-offlabel ca-off">{t.offline}</text>}
+          <text x={o.x} y={o.y + 54} text-anchor="middle" class="ca-js ca-clients ca-offlabel ca-offtxt">{t.offline}</text>
+        </g>
+      ))}
+    </svg>
+    <p class="ca-hint mono" data-hint hidden>{t.hint}</p>
+    {ops.map((o) => (
+      <button type="button" role="switch" aria-checked="true" class={`ca-hit ca-hit${o.n}`} data-toggle={o.n} hidden>
+        <span class="sr-only">{t.op.replace('{n}', String(o.n))} ({o.clients})</span>
+      </button>
+    ))}
+  </div>
+
+  <ul class="ca-key" aria-hidden="true">
+    {ops.map((o) => <li class:list={[o.n === 4 && 'ca-key4']} data-op={o.n}><span class="ca-keynum">{o.n}</span>{o.clients}</li>)}
+  </ul>
+
+  <figcaption class="ca-cap">
+    <span class="ca-status"><span class="ca-dot" aria-hidden="true"></span><span data-status>{t.online}</span></span>
+    <span class="ca-state mono">
+      <span class="ca-on">{t.all}</span>
+      <span class="ca-off">{t.three}</span>
+      <span class="ca-livestate" data-state hidden></span>
+      {sizers.map((m) => <span class="ca-sizer" aria-hidden="true">{m}</span>)}
+    </span>
+    <span class="ca-duties" data-duties hidden>
+      <span class="ca-duties-l mono" aria-hidden="true">{t.duties}</span>
+      <span class="ca-slots" aria-hidden="true">{Array.from({ length: SLOTS }, () => <span class="ca-slot"></span>)}</span>
+      <button type="button" class="ca-pause" data-pause aria-pressed="false" aria-label={t.pause} hidden>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <path class="ca-i-pause" d="M4 3h3v10H4zM9 3h3v10H9z" />
+          <path class="ca-i-play" d="M5 3l8 5-8 5z" />
+        </svg>
+      </button>
+    </span>
+  </figcaption>
+  <p class="sr-only" role="status" data-live></p>
+</figure>
+
+<script>
+  type Strings = Record<'liveLabel' | 'online' | 'down' | 'all' | 'ok' | 'fail', string>;
+  const ALL = [1, 2, 3, 4];
+  const THRESHOLD = 3;
+  // Autoplay: one entry per 4 s round, the operators offline in that round.
+  // Only one at a time, so the diagram never shows the validator down by itself.
+  const SEQUENCE: number[][] = [[], [], [4], [4], [], [1], [1], [], [3], [3], [], [2], [2]];
+  const IDLE_MS = 15000;
+
+  document.querySelectorAll<HTMLElement>('[data-ca]').forEach((root) => {
+    const t = JSON.parse(root.dataset.t!) as Strings;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canAutoplay = root.dataset.autoplay === 'true' && !reduced;
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const qa = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
+    const status = q<HTMLElement>('[data-status]');
+    const state = q<HTMLElement>('[data-state]');
+    const live = q<HTMLElement>('[data-live]');
+    const pause = q<HTMLButtonElement>('[data-pause]');
+    const clock = q<SVGElement>('[data-pulse="1"]');
+    const slots = qa<HTMLElement>('.ca-slot');
+
+    // With reduced motion, start on the same still frame as the no-script view.
+    const offline = new Set<number>(canAutoplay || root.dataset.autoplay !== 'true' ? [] : [4]);
+    const history: boolean[] = [];
+    let shown = new Set(offline);
+    let step = 0;
+    let auto = canAutoplay;
+    let paused = false;
+    let idle: number | undefined;
+
+    const fill = (s: string, n: number) => s.replace('{n}', String(n));
+    const describe = (on: number[]) => on.length === 4 ? t.all : on.length >= THRESHOLD ? fill(t.ok, on.length) : fill(t.fail, on.length);
+
+    // A ripple from an operator as it goes offline (amber) or comes back (green), and
+    // its ring spinning down or up. Skipped with reduced motion.
+    const flourish = (n: number, off: boolean) => {
+      if (reduced) return;
+      const op = q<SVGGElement>(`.ca-op[data-op="${n}"]`);
+      op.querySelector('.ca-burst')!.animate(
+        [{ transform: 'scale(1)', opacity: 0.8 }, { transform: 'scale(2.1)', opacity: 0 }],
+        { duration: 750, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+      );
+      op.classList.remove('is-back', 'is-going');
+      void op.getBoundingClientRect();
+      op.classList.add(off ? 'is-going' : 'is-back');
+    };
+
+    const render = (announce = false) => {
+      const on = ALL.filter((n) => !offline.has(n));
+      const ok = on.length >= THRESHOLD;
+      root.classList.toggle('is-down', !ok);
+      for (const n of ALL) {
+        const off = offline.has(n);
+        if (off !== shown.has(n)) flourish(n, off);
+        qa(`[data-op="${n}"]`).forEach((el) => el.classList.toggle('is-off', off));
+        q<HTMLButtonElement>(`[data-toggle="${n}"]`).setAttribute('aria-checked', String(!off));
+      }
+      shown = new Set(offline);
+      qa<SVGElement>('[data-tick]').forEach((el) => el.classList.toggle('is-on', on[Number(el.dataset.tick) - 1] === Number(el.dataset.slot)));
+      qa<SVGElement>('[data-ring]').forEach((el) => el.classList.toggle('is-on', ok && on[THRESHOLD - 1] === Number(el.dataset.ring)));
+      status.textContent = ok ? t.online : t.down;
+      state.textContent = describe(on);
+      if (announce) live.textContent = `${status.textContent}. ${state.textContent.replace(/\n/g, ' ')}`;
+    };
+
+    // Recent duties, newest on the right.
+    const record = (signed: boolean) => {
+      history.push(signed);
+      if (history.length > slots.length) history.shift();
+      const start = slots.length - history.length;
+      slots.forEach((el, i) => {
+        const h = history[i - start];
+        el.classList.toggle('is-ok', h === true);
+        el.classList.toggle('is-miss', h === false);
+        el.classList.toggle('is-new', i === slots.length - 1);
+      });
+      // Restart the newest slot's pop.
+      const last = slots[slots.length - 1];
+      last.classList.remove('is-new'); void last.offsetWidth; last.classList.add('is-new');
+    };
+
+    const stopAuto = () => {
+      auto = false;
+      window.clearTimeout(idle);
+      if (canAutoplay && !paused) idle = window.setTimeout(() => { offline.clear(); step = 0; auto = true; render(); }, IDLE_MS);
+    };
+
+    // Set up the interactive view.
+    qa<HTMLButtonElement>('[data-toggle]').forEach((btn) => { btn.hidden = false; });
+    q<SVGElement>('[data-svg]').setAttribute('aria-label', t.liveLabel);
+    state.hidden = false;
+    q<HTMLElement>('[data-hint]').hidden = false;
+    if (!reduced) { pause.hidden = false; q<HTMLElement>('[data-duties]').hidden = false; }
+    root.classList.add('is-live');
+    render();
+
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-toggle]');
+      if (!btn) return;
+      const n = Number(btn.dataset.toggle);
+      offline.has(n) ? offline.delete(n) : offline.add(n);
+      root.classList.add('is-touched');
+      stopAuto();
+      render(true);
+    });
+
+    pause.addEventListener('click', () => {
+      paused = !paused;
+      root.classList.toggle('is-paused', paused);
+      pause.setAttribute('aria-pressed', String(paused));
+      if (paused) { auto = false; window.clearTimeout(idle); }
+      else if (canAutoplay && !root.classList.contains('is-touched')) { auto = true; }
+      else stopAuto();
+    });
+
+    // At each round boundary: record the round that ended, then let autoplay move on,
+    // so ticks and pulses always match the state shown.
+    clock.addEventListener('animationiteration', () => {
+      record(offline.size <= ALL.length - THRESHOLD);
+      if (!auto) return;
+      step = (step + 1) % SEQUENCE.length;
+      offline.clear();
+      SEQUENCE[step].forEach((n) => offline.add(n));
+      render();
+    });
+
+    // Don't animate while scrolled out of view.
+    new IntersectionObserver(([entry]) => root.classList.toggle('is-away', !entry.isIntersecting)).observe(root);
+  });
+</script>
+
+<style>
+  .ca {
+    margin: 0;
+    background: var(--s1);
+    border: 1px solid var(--ln);
+    border-radius: 20px;
+    padding: 20px 20px 16px;
+  }
+  .ca-stage { position: relative; }
+  .ca-svg { display: block; width: 100%; height: auto; }
+  .ca-gridline { stroke: var(--ln); stroke-width: 0.6; }
+  .ca-line { stroke: var(--sig); stroke-width: 1.5; stroke-opacity: 0.5; }
+  .ca-link-off { stroke: var(--am); stroke-width: 1.5; stroke-dasharray: 4 6; }
+  .ca-pulse, .ca-lp { fill: var(--sig); opacity: 0; }
+  .ca-ring, .ca-lr { fill: none; stroke: var(--sig); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .ca-hex { fill: var(--s2); stroke: var(--sig); stroke-width: 2; }
+  .ca-vlabel { font-family: var(--font); font-size: 19px; font-weight: 600; fill: var(--tx); }
+  .ca-vsub { font-family: var(--mono); font-size: 12.5px; fill: var(--bd); }
+  .ca-ticks circle { fill: none; stroke: var(--sig); stroke-width: 1.5; }
+  .ca-ticks-lit circle, .ca-lt { fill: var(--sig); }
+  .ca-lt { opacity: 0; }
+  .ca-node { fill: var(--s2); stroke: var(--sig); stroke-width: 2; }
+  .ca-node-off { fill: var(--s2); stroke: var(--am); stroke-width: 2; stroke-dasharray: 5 5; }
+  .ca-num { font-family: var(--font); font-size: 19px; font-weight: 600; fill: var(--tx); pointer-events: none; }
+  .ca-clients { font-family: var(--font); font-size: 16px; fill: var(--bd); }
+  .ca-offlabel { fill: var(--am); font-weight: 600; }
+  .ca-js { display: none; }
+
+  /* No-script still frame (also its reduced-motion view): operator 4 offline, threshold met. */
+  .ca-on { opacity: 0; }
+  .ca-off { opacity: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ca-p1, .ca-p2, .ca-p3, .ca-p4, .ca-t1, .ca-t2, .ca-t3, .ca-ring, .ca-on, .ca-off {
+      animation-duration: 12s;
+      animation-iteration-count: infinite;
+      animation-timing-function: linear;
+    }
+    .ca-p1 { animation-name: ca-p1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    .ca-p2 { animation-name: ca-p2; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    .ca-p3 { animation-name: ca-p3; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    .ca-p4 { animation-name: ca-p4; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    .ca-t1 { animation-name: ca-t1; }
+    .ca-t2 { animation-name: ca-t2; }
+    .ca-t3 { animation-name: ca-t3; }
+    .ca-ring { animation-name: ca-ring; animation-timing-function: ease-out; }
+    .ca-on { animation-name: ca-online; }
+    .ca-off { animation-name: ca-offline; }
+  }
+
+  /* ---- Interactive view ---- */
+  .is-live .ca-nojs { display: none; }
+  .is-live .ca-js { display: inline; }
+  .is-live .ca-on { animation: none; opacity: 1; }
+
+  /* Links: the signal line drains back to the operator; the amber dashes fade in after. */
+  .ca-link-g { stroke: var(--sig); stroke-width: 1.5; stroke-opacity: 0.5; stroke-dasharray: 100 100; stroke-dashoffset: 0; }
+  .ca-link-a { stroke: var(--am); stroke-width: 1.5; stroke-dasharray: 4 6; opacity: 0; }
+  .ca-link.is-off .ca-link-g { stroke-dashoffset: 100; }
+  .ca-link.is-off .ca-link-a { opacity: 1; }
+
+  /* Operators: the ring breaks into dashes and turns amber; label and number fade. */
+  .is-live .ca-node { stroke-dasharray: 9.425 0; }
+  .is-live .ca-op.is-off .ca-node { stroke: var(--am); stroke-dasharray: 4.712 4.712; fill: var(--s1); }
+  .is-live .ca-op.is-off .ca-num { opacity: 0.55; }
+  .ca-offtxt { opacity: 0; }
+  .is-live .ca-op.is-off .ca-clients:not(.ca-offtxt) { opacity: 0; }
+  .is-live .ca-op.is-off .ca-offtxt { opacity: 1; }
+  .ca-burst { fill: none; stroke: var(--sig); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+  .ca-op.is-off .ca-burst { stroke: var(--am); }
+  .ca-lpw.is-off { opacity: 0; }
+
+  /* Validator below threshold: the hexagon cracks into amber dashes, says so, and
+     flashes when the signature would have formed. */
+  .is-live .ca-hex { stroke-dasharray: 5 0; }
+  .is-down .ca-hex { stroke: var(--am); stroke-dasharray: 2.6 2.4; }
+  .ca-hexflash { fill: var(--am); opacity: 0; visibility: hidden; pointer-events: none; }
+  .is-down .ca-hexflash { visibility: visible; }
+  .ca-vmiss { fill: var(--am); opacity: 0; }
+  .is-down .ca-vsub:not(.ca-vmiss) { opacity: 0; }
+  .is-down .ca-vmiss { opacity: 1; }
+  .is-down .ca-lt { fill: var(--am); }
+  .is-down .ca-dot { background: var(--am); }
+  .is-down .ca-livestate { color: var(--am); }
+  .ca-lt:not(.is-on), .ca-lr:not(.is-on) { visibility: hidden; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ca-link-g { transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1); }
+    .ca-link-a { transition: opacity 0.3s ease 0.35s; }
+    .ca-link.is-off .ca-link-g { transition-duration: 0.55s; }
+    .ca-link:not(.is-off) .ca-link-a { transition-delay: 0s; }
+    .is-live .ca-node { transition: stroke 0.5s ease, stroke-dasharray 0.6s ease, fill 0.5s ease; }
+    .ca-num, .ca-clients, .ca-lpw, .ca-vsub, .ca-lt, .ca-dot { transition: opacity 0.35s ease, fill 0.4s ease, background-color 0.4s ease; }
+    .is-live .ca-hex { transition: stroke 0.5s ease, stroke-dasharray 0.7s ease; }
+    .is-live .ca-op.is-going .ca-node { animation: ca-spin-down 1.6s cubic-bezier(0.15, 0.75, 0.3, 1) both; }
+    .is-live .ca-op.is-back .ca-node { animation: ca-spin-up 0.7s cubic-bezier(0.5, 0, 0.75, 0) both; }
+
+    .is-live .ca-lp, .is-live .ca-lt, .is-live .ca-lr, .is-live .ca-hexflash { animation-duration: 4s; animation-iteration-count: infinite; animation-timing-function: linear; }
+    .is-live .ca-lp { animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    .is-live [data-pulse='1'] { animation-name: ca-r-p1; }
+    .is-live [data-pulse='2'] { animation-name: ca-r-p2; }
+    .is-live [data-pulse='3'] { animation-name: ca-r-p3; }
+    .is-live [data-pulse='4'] { animation-name: ca-r-p4; }
+    .is-live .ca-lt[data-slot='1'] { animation-name: ca-r-a1; }
+    .is-live .ca-lt[data-slot='2'] { animation-name: ca-r-a2; }
+    .is-live .ca-lt[data-slot='3'] { animation-name: ca-r-a3; }
+    .is-live .ca-lt[data-slot='4'] { animation-name: ca-r-a4; }
+    .is-live [data-ring='3'] { animation-name: ca-r-ring3; animation-timing-function: ease-out; }
+    .is-live [data-ring='4'] { animation-name: ca-r-ring4; animation-timing-function: ease-out; }
+    .is-live .ca-hexflash { animation-name: ca-r-miss; }
+    .is-paused .ca-svg *, .is-away .ca-svg * { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .is-live .ca-lt.is-on { opacity: 1; }
+  }
+  @keyframes ca-spin-down { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -56.55; } }
+  @keyframes ca-spin-up { from { stroke-dashoffset: 18.85; } to { stroke-dashoffset: 0; } }
+
+  /* Hint over the top of the diagram; it fades once someone has used a switch. */
+  .ca-hint {
+    position: absolute; top: 1.5%; left: 0; right: 0; margin: 0; text-align: center;
+    font-size: 12.5px; letter-spacing: 0.02em; color: var(--bd); pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .ca-hint[hidden] { display: none; }
+  .is-touched .ca-hint { opacity: 0; }
+
+  /* Switches over the operators: node plus label, at least 44 px on a phone. */
+  .ca-hit {
+    position: absolute; width: 26.786%; height: 21.667%; padding: 0; margin: 0;
+    background: transparent; border: 0; border-radius: 16px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ca-hit[hidden] { display: none; }
+  .ca-hit:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
+  .ca-hit1 { left: 2.679%; top: 10.417%; }
+  .ca-hit2 { left: 70.536%; top: 10.417%; }
+  .ca-hit3 { left: 2.679%; top: 72.917%; }
+  .ca-hit4 { left: 70.536%; top: 72.917%; }
+  @media (hover: hover) {
+    .ca-stage:has(.ca-hit1:hover) .ca-op[data-op='1'] .ca-node,
+    .ca-stage:has(.ca-hit2:hover) .ca-op[data-op='2'] .ca-node,
+    .ca-stage:has(.ca-hit3:hover) .ca-op[data-op='3'] .ca-node,
+    .ca-stage:has(.ca-hit4:hover) .ca-op[data-op='4'] .ca-node { stroke-width: 3.5; }
+  }
+
+  .ca-key { display: none; }
+  .ca-cap {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap;
+    margin-top: 8px; padding: 14px 6px 0; border-top: 1px solid var(--ln); font-size: 14px;
+  }
+  .ca-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .ca-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sig); flex: none; }
+  .ca-state { display: grid; color: var(--bd); }
+  .ca-state > * { grid-area: 1 / 1; }
+  .is-live .ca-state > .ca-on, .is-live .ca-state > .ca-off { display: none; }
+  .ca-livestate[hidden] { display: none; }
+  .ca-sizer { display: none; visibility: hidden; }
+  .is-live .ca-state { flex: 1 1 100%; }
+  .is-live .ca-sizer { display: block; }
+  .ca-livestate, .ca-sizer { white-space: pre-line; line-height: 1.5; }
+
+  /* Recent duties: one square per round, green signed, amber missed. */
+  .ca-duties { display: flex; align-items: center; gap: 12px; flex: 1 1 100%; }
+  .ca-duties[hidden] { display: none; }
+  .ca-duties-l { font-size: 12px; color: var(--bd); white-space: nowrap; }
+  .ca-slots { display: flex; gap: 3px; }
+  .ca-slot { width: 9px; height: 14px; border-radius: 2px; border: 1px solid var(--ln); transition: background-color 0.3s, border-color 0.3s; }
+  .ca-slot.is-ok { background: var(--sig); border-color: var(--sig); opacity: 0.85; }
+  .ca-slot.is-miss { background: var(--am); border-color: var(--am); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ca-slot.is-new { animation: ca-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  }
+  @keyframes ca-pop { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+
+  .ca-pause {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 36px; height: 36px; margin: -6px -6px -6px auto; padding: 0; border-radius: 50%;
+    background: none; border: 1px solid transparent; color: var(--bd); cursor: pointer;
+  }
+  .ca-pause[hidden] { display: none; }
+  .ca-pause:hover { color: var(--tx); border-color: var(--ln); }
+  .ca-pause:focus-visible { outline: 2px solid var(--sig); outline-offset: 2px; }
+  .ca-pause path { fill: currentColor; }
+  .ca-i-play, .ca-pause[aria-pressed='true'] .ca-i-pause { display: none; }
+  .ca-pause[aria-pressed='true'] .ca-i-play { display: inline; }
+
+  /* Korean has no glyphs in DM Mono: use the text face. */
+  .ca:lang(ko) .ca-state, .ca:lang(ko) .ca-hint, .ca:lang(ko) .ca-duties-l { font-family: var(--font); }
+
+  /* On narrow screens the SVG labels get too small: show them as an HTML key instead. */
+  @media (max-width: 560px) {
+    .ca { padding: 14px 14px 12px; }
+    .ca-clients, .is-live .ca-offtxt { display: none; }
+    .ca-slots { gap: 2px; }
+    .ca-slot { width: 7px; }
+    .ca-hint { font-size: 11.5px; }
+    .ca-key {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; list-style: none;
+      margin: 10px 0 0; padding: 0; font-size: 13px; color: var(--bd);
+    }
+    .ca-key li { display: flex; align-items: center; gap: 8px; transition: color 0.4s; }
+    .ca-keynum {
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+      width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--sig);
+      font-size: 11px; font-weight: 600; color: var(--tx);
+    }
+    .is-live .ca-key li.is-off { color: var(--am); }
+    .is-live .ca-key li.is-off .ca-keynum { border-color: var(--am); border-style: dashed; }
+  }
+</style>

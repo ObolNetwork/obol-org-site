@@ -1,0 +1,197 @@
+---
+import Base from '../layouts/Base.astro';
+import Waffle from '../components/Waffle.astro';
+import { links } from '../data/site';
+
+// Validator Beat cost-of-failure model, default scenario, snapshot of 2026-10-19
+// (APR 2.55%, ETH $2,404). Re-check these if the model or its snapshot changes.
+const vb = {
+  stake: 200_000, operators: 4, operatorShare: 10,
+  loss0: 9762, loss1: 6.5, usd0: '23.5M',
+  fee0: 2, fee1: 4, aprPct: 2.55,
+  expected0: 498, expected1: 22,
+};
+const rewards = (vb.stake * vb.aprPct) / 100;          // 5,100 ETH a year
+const extraFee = (rewards * (vb.fee1 - vb.fee0)) / 100; // 102 ETH a year
+const avoided = vb.expected0 - vb.expected1;            // 476
+const net = avoided - extraFee;                         // 374
+const years = Math.round((vb.loss0 - vb.loss1) / extraFee); // 96
+const n = (x: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(x);
+
+const products = [
+  { name: 'Bitcoin Suisse', badge: 'Fully DV', text: 'Bitcoin Suisse runs all of its Ethereum staking on Obol distributed validators.', href: 'https://bitcoinsuisse.com/individuals/staking', cta: 'Stake with Bitcoin Suisse' },
+  { name: 'Lido', text: "Lido's Simple DVT module and Curated Set operators run validators on Obol DVs.", href: 'https://lido.fi', cta: 'Stake with Lido' },
+  { name: 'Liquid Collective', text: "Part of Liquid Collective's stake runs on Obol distributed validators.", href: 'https://liquidcollective.io', cta: 'Stake with Liquid Collective' },
+];
+---
+<Base title="For ETH holders" description="If one operator's keys leak, everything it runs can be slashed. A distributed validator removes that single point of failure. See what one failure costs.">
+  <section class="wrap hero">
+    <p class="eyebrow amber">For ETH holders</p>
+    <h1 class="h1 hero-h">Your stake is only as safe as its weakest key.</h1>
+    <p class="lead hero-p">Most staked ETH sits with operators who each run their validators alone. If an attacker gets one operator's signing keys, every validator those keys control is at risk of slashing. A distributed validator removes that single point of failure. Validator Beat calls this <strong>Stage 1</strong>.</p>
+    <div class="actions hero-a">
+      <a class="btn btn-primary" href="#stake">Products that use Obol DVs</a>
+      <a class="btn btn-ghost ext" href={links.costOfFailure}>Run your own numbers</a>
+    </div>
+  </section>
+
+  <section class="wrap cof-wrap" aria-labelledby="cof-h">
+    <div class="cof">
+      <p class="eyebrow muted">What one failure costs</p>
+      <h2 class="h2" id="cof-h">One operator's keys leak. <span class="loss">{n(vb.loss0)} ETH slashed.</span></h2>
+      <p class="body cof-p">Split {n(vb.stake)} ETH across {vb.operators} operators, each running its share alone (Stage 0). One of them, running {vb.operatorShare}% of the network, has its keys leaked and the attacker slashes them all. If the same {vb.operators} operators ran every validator together as a distributed validator (Stage 1), no single compromise could sign, and the same leak means replacing one operator.</p>
+      <div class="cof-grids">
+        <div>
+          <div class="cof-row"><span class="cof-l mono">Stage 0 · operators alone</span><span class="cof-n loss num">{n(vb.loss0)} ETH</span></div>
+          <Waffle loss={vb.loss0} tone="loss" label={`200 squares of 1,000 ETH. ${n(vb.loss0)} ETH, almost 10 squares, are lost.`} />
+          <p class="small cof-s">About ${vb.usd0} at the model's snapshot price.</p>
+        </div>
+        <div>
+          <div class="cof-row"><span class="cof-l mono">Stage 1 · distributed validator</span><span class="cof-n safe num">~{n(vb.loss1)} ETH</span></div>
+          <Waffle loss={vb.loss1} tone="safe" label={`200 squares of 1,000 ETH. The loss, about ${n(vb.loss1)} ETH, is a speck inside one square.`} magnify={`One square enlarged: ~${n(vb.loss1)} ETH, the cost of replacing one operator.`} />
+        </div>
+      </div>
+      <p class="note cof-note">Each square is 1,000 ETH of a {n(vb.stake)} ETH stake, drawn to scale. Default scenario from <a class="lnk ext" href={links.costOfFailure}>Validator Beat's cost of failure model</a>.</p>
+    </div>
+  </section>
+
+  <section class="wrap section fee" aria-labelledby="fee-h">
+    <h2 class="h3" id="fee-h">Is it worth the higher fee?</h2>
+    <p class="body fee-sub">For the same {n(vb.stake)} ETH stake under Validator Beat's default assumptions. Your numbers will differ.</p>
+    <div class="fee-grid">
+      <div class="fee-card">
+        <h3 class="fee-t">Every year, on average</h3>
+        <table class="fee-tab num">
+          <tbody>
+            <tr><th scope="row">Expected loss, Stage 0</th><td>{n(vb.expected0)} ETH</td></tr>
+            <tr><th scope="row">Expected loss, Stage 1</th><td>&minus; {n(vb.expected1)} ETH</td></tr>
+            <tr class="fee-sum"><th scope="row">Loss avoided</th><td>{n(avoided)} ETH</td></tr>
+            <tr><th scope="row">Extra fees ({vb.fee1}% of rewards instead of {vb.fee0}%)</th><td>&minus; {n(extraFee)} ETH</td></tr>
+            <tr class="fee-total"><th scope="row">Saved a year</th><td>{n(net)} ETH</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fee-card">
+        <h3 class="fee-t">If the leak happens once</h3>
+        <p class="fee-big num">{years} years</p>
+        <p class="body">of the extra fee is covered by avoiding this one event: ({n(vb.loss0)} &minus; {n(vb.loss1)}) &divide; {n(extraFee)} ETH a year.</p>
+      </div>
+    </div>
+    <details class="fee-how">
+      <summary>How these numbers are worked out</summary>
+      <p class="body">At {vb.aprPct}% APR, {n(vb.stake)} ETH earns about {n(rewards)} ETH a year. A {vb.fee1}% fee instead of {vb.fee0}% costs {vb.fee1 - vb.fee0}% of that, {n(extraFee)} ETH. Expected losses use the model's default incident rate and severity assumptions. See the <a class="lnk ext" href={links.costOfFailure}>model and its assumptions</a>.</p>
+    </details>
+  </section>
+
+  <section class="band" aria-labelledby="stages-h">
+    <div class="wrap section">
+      <h2 class="h3" id="stages-h">Ask your provider which Stage you are on.</h2>
+      <p class="body measure stages-p">Validator Beat scores operators on keys, clients, provider, OS, CPU and geography, and rolls the result up into a Stage.</p>
+      <ol class="grid-auto stages">
+        <li class="stage">
+          <p class="mono stage-n amber">Stage 0</p>
+          <h3 class="stage-t">One failure could get you slashed</h3>
+          <p class="body">A leaked key, a client bug or a poisoned OS update could still get you slashed. Most operators start here.</p>
+        </li>
+        <li class="stage stage-1">
+          <p class="mono stage-n">Stage 1 · distributed validator</p>
+          <h3 class="stage-t">No single failure can get you slashed</h3>
+          <p class="body">No single compromise of one machine, one team member or one signer can produce a slashable message.</p>
+        </li>
+        <li class="stage">
+          <p class="mono stage-n muted">Stage 2</p>
+          <h3 class="stage-t">No single failure can take you offline</h3>
+          <p class="body">No single point of failure in the operator's infrastructure can take the validator offline.</p>
+        </li>
+      </ol>
+      <p class="stages-more"><a class="lnk ext" href={links.validatorBeat}>Assess a validator on Validator Beat</a></p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="stake" aria-labelledby="stake-h">
+    <h2 class="h3" id="stake-h">Products that use Obol distributed validators</h2>
+    <p class="body measure stake-p">Some products run all of their stake on DVs, others part of it. Ask the provider how your stake is run.</p>
+    <div class="grid-auto">
+      {products.map((p) => (
+        <a class:list={['prod', p.badge && 'prod-full']} href={p.href} target="_blank" rel="noopener">
+          <span class="prod-head"><span class="prod-name">{p.name}</span>{p.badge && <span class="prod-badge mono">{p.badge}</span>}</span>
+          <span class="body">{p.text}</span>
+          <span class="lnk ext prod-cta">{p.cta}</span>
+        </a>
+      ))}
+      <a class="prod prod-own" href={`${links.launchpad}/welcome/?option=/config-cluster`}>
+        <span class="prod-name">Run your own</span>
+        <span class="body">Hold 32 ETH or more? Create a cluster with operators you choose.</span>
+        <span class="lnk ext prod-cta">Open the Launchpad</span>
+      </a>
+    </div>
+    <div class="talk">
+      <p class="talk-t">Staking a large amount, or building a staking product on DVs?</p>
+      <a class="btn btn-ghost talk-b" href={links.contact}>Talk to us</a>
+    </div>
+    <p class="small inc">Staking on Obol DVs can also earn <a class="lnk" href="/incentives">OBOL incentives</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: 96px 64px; }
+  .hero-h { max-width: 980px; }
+  .hero-p { margin-top: 28px; max-width: 720px; }
+  .hero-p strong { color: var(--tx); }
+  .hero-a { margin-top: 36px; }
+  .loss { color: var(--am); }
+  .safe { color: var(--gt); }
+
+  .cof-wrap { padding-bottom: 24px; }
+  .cof { background: var(--s1); border: 1px solid var(--ln); border-radius: 24px; padding: clamp(22px, 4vw, 56px); }
+  .cof-p { margin-top: 20px; font-size: 18px; max-width: 820px; }
+  .cof-grids { display: flex; flex-wrap: wrap; gap: 40px; margin-top: 44px; }
+  .cof-grids > div { flex: 1 1 420px; min-width: 0; }
+  .cof-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cof-l { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bd); }
+  .cof-n { font-size: 28px; font-weight: 600; }
+  .cof-s { margin-top: 10px; }
+  .cof-note { margin-top: 28px; }
+
+  .fee-sub { margin-top: 12px; }
+  .fee-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 32px; }
+  .fee-card { border: 1px solid var(--ln); border-radius: var(--radius); padding: 28px; }
+  .fee-t { font-size: 16px; font-weight: 600; color: var(--bd); margin-bottom: 16px; }
+  .fee-tab { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .fee-tab th { text-align: left; font-weight: 400; color: var(--bd); padding: 8px 12px 8px 0; }
+  .fee-tab td { text-align: right; white-space: nowrap; padding: 8px 0; color: var(--tx); }
+  .fee-sum th, .fee-sum td, .fee-total th, .fee-total td { border-top: 1px solid var(--ln); }
+  .fee-total th { color: var(--tx); font-weight: 600; }
+  .fee-total td { color: var(--gt); font-size: 24px; font-weight: 600; }
+  .fee-big { font-size: clamp(40px, 4vw, 52px); font-weight: 600; letter-spacing: -0.03em; margin-bottom: 8px; }
+  .fee-how { margin-top: 20px; border: 1px solid var(--ln); border-radius: 12px; padding: 14px 18px; }
+  .fee-how summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+  .fee-how p { margin-top: 10px; }
+
+  .stages-p { margin-top: 12px; }
+  .stages { list-style: none; margin: 40px 0 0; padding: 0; }
+  .stage { border: 1px solid var(--ln); border-radius: var(--radius); padding: 28px; background: var(--bg); }
+  .stage-1 { border: 1.5px solid var(--gt); }
+  .stage-n { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gt); }
+  .stage-n.amber { color: var(--am); }
+  .stage-n.muted { color: var(--bd); }
+  .stage-t { font-size: 20px; margin: 12px 0 8px; }
+  .stages-more { margin-top: 28px; }
+
+  .stake-p { margin: 12px 0 32px; }
+  .prod { display: flex; flex-direction: column; gap: 10px; min-height: 180px; padding: 26px; border: 1px solid var(--ln); border-radius: var(--radius); }
+  .prod:hover { border-color: var(--gt); opacity: 1; }
+  .prod-full { border: 1.5px solid var(--gt); }
+  .prod-own { border-style: dashed; }
+  .prod-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .prod-name { font-size: 20px; font-weight: 600; }
+  .prod-badge { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gt); border: 1px solid var(--gt); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+  .prod-cta { margin-top: auto; }
+  .talk {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    margin-top: 20px; padding: 22px 26px; border: 1px solid var(--ln); border-radius: var(--radius); background: var(--s1);
+  }
+  .talk-t { font-size: 17px; }
+  .talk-b { border-color: var(--gt); color: var(--gt); }
+  .inc { margin-top: 28px; }
+</style>

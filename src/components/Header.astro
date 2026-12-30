@@ -1,0 +1,148 @@
+---
+import Logo from './Logo.astro';
+import { nav, links } from '../data/site';
+interface Props { current?: string; variant?: 'default' | 'stack' }
+const { current = '', variant = 'default' } = Astro.props;
+const isCurrent = (href?: string) => !!href && href !== '/' && current.startsWith(href);
+---
+<header class:list={['hdr', variant === 'stack' && 'hdr-stack']}>
+  <div class="wrap hdr-in">
+    <a href="/" class="brand" aria-label="Obol home"><Logo id="hdr" /></a>
+
+    <nav class="nav" aria-label="Primary">
+      <ul class="nav-list">
+        {nav.map((g) => (
+          <li>
+            {g.href ? (
+              <a href={g.href} class="nav-top" aria-current={isCurrent(g.href) ? 'page' : undefined}>{g.label}</a>
+            ) : (
+              <details class="menu" data-menu>
+                <summary class="nav-top">{g.label}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></summary>
+                <ul class="menu-panel">
+                  {g.items!.map((i) => (
+                    <li>
+                      <a href={i.href} aria-current={isCurrent(i.href) ? 'page' : undefined}>
+                        <span class:list={['menu-label', i.external && 'ext']}>{i.label}</span>
+                        {i.desc && <span class="menu-desc">{i.desc}</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="hdr-cta">
+      <a href={links.contact} class="hdr-contact">Contact</a>
+      <a class="btn btn-primary btn-sm" href={links.launchpad}>Launch a DV</a>
+    </div>
+
+    <details class="mnav" data-menu>
+      <summary class="mnav-btn" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </summary>
+      <div class="mnav-panel">
+        <nav aria-label="Mobile">
+          {nav.map((g) => (
+            g.href ? (
+              <a href={g.href} class="mnav-top">{g.label}</a>
+            ) : (
+              <div class="mnav-group">
+                <p class="mnav-title">{g.label}</p>
+                {g.items!.map((i) => <a href={i.href} class:list={[i.external && 'ext']}>{i.label}</a>)}
+              </div>
+            )
+          ))}
+          <div class="mnav-ctas">
+            <a class="btn btn-primary" href={links.launchpad}>Launch a DV</a>
+            <a class="btn btn-ghost" href={links.contact}>Contact</a>
+          </div>
+        </nav>
+      </div>
+    </details>
+  </div>
+</header>
+
+<script>
+  // Close open menus on outside click, Escape, or when another opens.
+  const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>('details[data-menu]'));
+  const closeAll = (except?: Element) => menus.forEach((m) => { if (m !== except) m.open = false; });
+  menus.forEach((m) => m.addEventListener('toggle', () => { if (m.open) closeAll(m); }));
+  document.addEventListener('click', (e) => {
+    if (!menus.some((m) => m.contains(e.target as Node))) closeAll();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = menus.find((m) => m.open);
+    if (open) { open.open = false; open.querySelector('summary')?.focus(); }
+  });
+</script>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid var(--ln);
+  }
+  .hdr-stack { --bg: #0b0a16; --ln: rgba(255, 255, 255, 0.1); --tx: #eeeafb; --bd: #cfc8e8; --s1: #14112a; color: var(--tx); }
+  .hdr-in { display: flex; align-items: center; gap: 28px; min-height: 68px; }
+  .brand { display: flex; align-items: center; color: var(--tx); flex: none; }
+  .nav { flex: 1; }
+  .nav-list { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; align-items: center; }
+  .nav-top {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px;
+    font-size: 15px; color: var(--bd); cursor: pointer; border-radius: 8px; list-style: none;
+  }
+  .nav-top::-webkit-details-marker { display: none; }
+  .nav-top:hover, .nav-top[aria-current='page'], .menu[open] > .nav-top { color: var(--tx); }
+  .menu { position: relative; }
+  .menu[open] > .nav-top svg { transform: rotate(180deg); }
+  .menu-panel {
+    position: absolute; top: calc(100% + 8px); left: -8px; min-width: 280px; margin: 0; padding: 8px;
+    list-style: none; background: var(--s1); border: 1px solid var(--ln); border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  }
+  .menu-panel a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; }
+  .menu-panel a:hover { background: var(--s2); opacity: 1; }
+  .menu-label { font-size: 15px; font-weight: 600; color: var(--tx); }
+  .menu-desc { font-size: 13px; color: var(--bd); }
+  .hdr-cta { display: flex; align-items: center; gap: 8px; }
+  .hdr-contact { font-size: 15px; color: var(--bd); padding: 0 10px; min-height: 44px; display: inline-flex; align-items: center; }
+  .hdr-contact:hover { color: var(--tx); }
+
+  .mnav { display: none; }
+  .mnav-btn {
+    width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--ln); color: var(--tx);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; list-style: none;
+  }
+  .mnav-btn::-webkit-details-marker { display: none; }
+  .mnav-panel {
+    position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100vh - 68px); overflow-y: auto;
+    background: var(--bg); border-bottom: 1px solid var(--ln); padding: 8px var(--gutter) 24px;
+  }
+  .mnav-panel a { display: flex; align-items: center; min-height: 44px; color: var(--tx); }
+  .mnav-top { font-size: 18px; font-weight: 600; border-bottom: 1px solid var(--ln); }
+  .mnav-group { padding: 12px 0; border-bottom: 1px solid var(--ln); }
+  .mnav-group a { color: var(--bd); }
+  .mnav-title { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mu); margin: 4px 0; }
+  .mnav-ctas { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .mnav-ctas .btn { justify-content: center; }
+  .mnav-ctas .btn-primary { color: var(--on-g); }
+
+  @media (max-width: 1080px) {
+    .nav, .hdr-contact { display: none; }
+    .hdr-in { justify-content: space-between; gap: 12px; }
+    .hdr-cta { margin-left: auto; }
+    .mnav { display: block; }
+  }
+  @media (max-width: 400px) {
+    .hdr-cta .btn { padding: 0 12px; }
+  }
+</style>

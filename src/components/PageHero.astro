@@ -1,0 +1,19 @@
+---
+// Standard page hero: eyebrow, h1, lead, actions.
+interface Props { eyebrow: string; title: string; lead?: string; tone?: 'green' | 'amber' }
+const { eyebrow, title, lead, tone = 'green' } = Astro.props;
+---
+<section class="wrap ph">
+  <p class:list={['eyebrow', tone === 'amber' && 'amber']}>{eyebrow}</p>
+  <h1 class="h1 ph-h">{title}</h1>
+  {lead && <p class="lead ph-p">{lead}</p>}
+  <div class="actions ph-a"><slot /></div>
+</section>
+<style>
+  .ph { padding-block: 96px 72px; }
+  .ph-h { max-width: 1000px; }
+  .ph-p { margin-top: 28px; max-width: 760px; }
+  .ph-a { margin-top: 36px; }
+  .ph-a:empty { display: none; }
+  @media (max-width: 640px) { .ph { padding-block: 56px 48px; } }
+</style>
