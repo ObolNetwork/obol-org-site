@@ -24,7 +24,9 @@ const t = lang === 'ko'
       // new translation: everything below in this object
       liveLabel: '다이어그램: 네 운영자가 하나의 검증자를 운영하며, 그중 셋이 서명하면 됩니다.',
       down: '검증자 듀티 누락', missed: '듀티 누락', op: '운영자 {n}',
-      ok: '{n}/4 서명 · 임계값 충족', fail: '{n}/4 온라인 · 운영자가 복귀할 때까지 듀티 누락. 슬래싱될 수 있는 것은 없습니다.',
+      liveAll: '4/4 운영자 온라인 · 3개 필요\n운영자 하나가 오프라인이 되어도 듀티를 놓치지 않습니다.',
+      ok: '{n}/4 서명 · 임계값 충족\n운영자 하나가 다운되어도 검증자는 계속 서명합니다.',
+      fail: '{n}/4 온라인 · 임계값 미달\n운영자가 복귀할 때까지 듀티 누락. 슬래싱될 것은 없습니다.',
       hint: '운영자를 선택해 오프라인으로 전환해 보세요', duties: '최근 듀티', pause: '애니메이션 일시정지',
     }
   : {
@@ -33,7 +35,9 @@ const t = lang === 'ko'
       online: 'Validator online', all: '4 of 4 operators online · 3 required', three: '3 of 4 signing · threshold met',
       liveLabel: 'Diagram: four operators run one validator, and any three of them can sign.',
       down: 'Validator missing duties', missed: 'duty missed', op: 'Operator {n}',
-      ok: '{n} of 4 signing · threshold met', fail: '{n} of 4 online · duties missed until an operator returns. Nothing can be slashed.',
+      liveAll: '4 of 4 operators online · 3 required\nAny one of them can go offline without a missed duty.',
+      ok: '{n} of 4 signing · threshold met\nThe validator keeps signing with one operator down.',
+      fail: '{n} of 4 online · below threshold\nDuties missed until one returns. Nothing can be slashed.',
       hint: 'Select an operator to switch it off', duties: 'Recent duties', pause: 'Pause animation',
     };
 const ops = [
@@ -45,7 +49,10 @@ const ops = [
 const tickX = [260, 280, 300];
 const hex = 'M280 172l60 34v68l-60 34-60-34v-68z';
 const SLOTS = 20;
-const strings = JSON.stringify({ liveLabel: t.liveLabel, online: t.online, down: t.down, all: t.all, ok: t.ok, fail: t.fail });
+const strings = JSON.stringify({ liveLabel: t.liveLabel, online: t.online, down: t.down, all: t.liveAll, ok: t.ok, fail: t.fail });
+// Every message the live caption can show, laid over each other invisibly so the
+// caption keeps the height of the longest and the diagram never jumps.
+const sizers = [t.liveAll, t.ok.replace('{n}', '3'), t.fail.replace('{n}', '2')];
 ---
 <figure class="ca" data-ca data-autoplay={String(autoplay)} data-t={strings}>
   <div class="ca-stage">
@@ -127,6 +134,7 @@ const strings = JSON.stringify({ liveLabel: t.liveLabel, online: t.online, down:
       <span class="ca-on">{t.all}</span>
       <span class="ca-off">{t.three}</span>
       <span class="ca-livestate" data-state hidden></span>
+      {sizers.map((m) => <span class="ca-sizer" aria-hidden="true">{m}</span>)}
     </span>
     <span class="ca-duties" data-duties hidden>
       <span class="ca-duties-l mono" aria-hidden="true">{t.duties}</span>
@@ -205,7 +213,7 @@ const strings = JSON.stringify({ liveLabel: t.liveLabel, online: t.online, down:
       qa<SVGElement>('[data-ring]').forEach((el) => el.classList.toggle('is-on', ok && on[THRESHOLD - 1] === Number(el.dataset.ring)));
       status.textContent = ok ? t.online : t.down;
       state.textContent = describe(on);
-      if (announce) live.textContent = `${status.textContent}. ${state.textContent}`;
+      if (announce) live.textContent = `${status.textContent}. ${state.textContent.replace(/\n/g, ' ')}`;
     };
 
     // Recent duties, newest on the right.
@@ -431,6 +439,10 @@ const strings = JSON.stringify({ liveLabel: t.liveLabel, online: t.online, down:
   .ca-state > * { grid-area: 1 / 1; }
   .is-live .ca-state > .ca-on, .is-live .ca-state > .ca-off { display: none; }
   .ca-livestate[hidden] { display: none; }
+  .ca-sizer { display: none; visibility: hidden; }
+  .is-live .ca-state { flex: 1 1 100%; }
+  .is-live .ca-sizer { display: block; }
+  .ca-livestate, .ca-sizer { white-space: pre-line; line-height: 1.5; }
 
   /* Recent duties: one square per round, green signed, amber missed. */
   .ca-duties { display: flex; align-items: center; gap: 12px; flex: 1 1 100%; }
