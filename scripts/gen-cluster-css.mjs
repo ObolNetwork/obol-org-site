@@ -86,5 +86,11 @@ delay.forEach((d, i) => {
   css += `@keyframes ca-r-ring${slot} { 0% { transform: scale(1); opacity: 0; } ${rp(on - 0.01)} { transform: scale(1); opacity: 0; } ${rp(on)} { transform: scale(1); opacity: 0.6; } ${rp(on + 1.1)} { transform: scale(1.9); opacity: 0; } 100% { transform: scale(1.9); opacity: 0; } }\n`;
 });
 
+// Below threshold: the validator flashes amber when the signature would have formed.
+{
+  const at = delay[2] + TRAVEL;
+  css += `@keyframes ca-r-miss { 0% { opacity: 0; } ${rp(at - 0.01)} { opacity: 0; } ${rp(at + 0.08)} { opacity: 0.32; } ${rp(at + 0.9)} { opacity: 0; } 100% { opacity: 0; } }\n`;
+}
+
 writeFileSync(new URL('../src/components/cluster-anim.css', import.meta.url), css);
 console.log('wrote src/components/cluster-anim.css');

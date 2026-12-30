@@ -19,3 +19,4 @@
 @keyframes ca-r-a4 { 0% { opacity: 0; } 41.000% { opacity: 0; } 41.250% { opacity: 1; } 82.500% { opacity: 1; } 87.500% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes ca-r-ring3 { 0% { transform: scale(1); opacity: 0; } 37.250% { transform: scale(1); opacity: 0; } 37.500% { transform: scale(1); opacity: 0.6; } 65.000% { transform: scale(1.9); opacity: 0; } 100% { transform: scale(1.9); opacity: 0; } }
 @keyframes ca-r-ring4 { 0% { transform: scale(1); opacity: 0; } 41.000% { transform: scale(1); opacity: 0; } 41.250% { transform: scale(1); opacity: 0.6; } 68.750% { transform: scale(1.9); opacity: 0; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes ca-r-miss { 0% { opacity: 0; } 37.250% { opacity: 0; } 39.500% { opacity: 0.32; } 60.000% { opacity: 0; } 100% { opacity: 0; } }
