@@ -74,4 +74,6 @@ deployment live, and any earlier deployment can be rolled back to from the Pages
 | `src/styles/global.css` | Theme tokens (dark default, light via `prefers-color-scheme`) |
 | `public/_headers`, `public/_redirects` | Cloudflare Pages headers and redirects |
 | `.github/` | CI, daily rebuild, Dependabot, actions lockfile |
-| `scripts/gen-cluster-css.mjs` | Generates the hero animation keyframes |
+| `scripts/gen-cluster-css.mjs` | Generates the cluster diagram keyframes (`src/components/cluster-anim.css`) |
+| `scripts/make-og.mjs` | Renders the share images in `src/data/og.mjs` to `public/og/` with headless Chrome; run it after changing a page's share text and commit the PNGs |
+| `scripts/utm.mjs` | Adds `utm_source=obol.org&utm_medium=website&utm_content=<page>` to links to the docs and the contact form at build time |

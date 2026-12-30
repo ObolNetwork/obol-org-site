@@ -5,6 +5,7 @@ import '@fontsource/dm-mono/500.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { ogFor } from '../data/og.mjs';
 
 interface Props {
   title: string;
@@ -21,11 +22,14 @@ interface Props {
   bodyClass?: string;
 }
 const {
-  title, description, lang = 'en', header = 'default', image = '/assets/og-image-v2.png',
-  imageAlt = 'Obol: distributed validators and the Obol Stack', bilingual, noindex, jsonLd, bodyClass,
+  title, description, lang = 'en', header = 'default', bilingual, noindex, jsonLd, bodyClass,
 } = Astro.props;
 // build.format 'file' makes Astro.url end in .html; the served, canonical URL has no extension.
 const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+// Share image: one per page from src/data/og.mjs, unless the page passes its own.
+const og = ogFor(cleanPath === '/' ? 'home' : cleanPath.slice(1));
+const image = Astro.props.image ?? og.image;
+const imageAlt = Astro.props.imageAlt ?? og.alt;
 const canonical = new URL(cleanPath, Astro.site);
 const ld = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
 const ogImage = new URL(image, Astro.site);
@@ -48,6 +52,7 @@ const fullTitle = title === 'Obol' ? 'Obol: securing and powering the Ethereum e
     <link rel="icon" href="/favicon.png" type="image/png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Obol" />
+    <meta property="og:locale" content={lang === 'ko' ? 'ko_KR' : 'en_US'} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import pageHeaders from './scripts/page-headers.mjs';
+import utm from './scripts/utm.mjs';
 
 // Static output for Cloudflare Pages. Everything under public/ is copied to dist/
 // unchanged, so the existing PDF, llms.txt and skill.md URLs keep working.
@@ -16,7 +17,7 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
   devToolbar: { enabled: false },
-  integrations: [pageHeaders()],
+  integrations: [utm(), pageHeaders()],
   vite: {
     build: { assetsInlineLimit: 0 },
   },

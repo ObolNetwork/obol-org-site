@@ -53,6 +53,9 @@ for (const file of html) {
   if (rel === '404.html') { if (canon || !/<meta name="robots" content="noindex"/.test(s)) fail('404 must be noindex without a canonical'); }
   else if (!canon) fail('missing canonical');
   else if (!sitemapLocs.has(canon)) fail(`canonical ${canon} is not in sitemap.xml`);
+  const og = s.match(/<meta property="og:image" content="https:\/\/obol\.org\/([^"]+)"/)?.[1];
+  if (!og) fail('missing og:image on obol.org');
+  else if (!existsSync(join(dist, og))) fail(`og:image ${og} is not in dist`);
 }
 
 // llms.txt, llms-full.txt and skill.md are edited often on main: check they exist, not their bytes.

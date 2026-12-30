@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import ClusterSim from '../components/ClusterSim.astro';
+import Cluster from '../components/Cluster.astro';
 import { links } from '../data/site';
 
 const steps: { t: string; d: string; href?: string; linkText?: string }[] = [
@@ -50,7 +50,14 @@ const faq: { q: string; a: string; href?: string; linkText?: string }[] = [
 
   <section class="wrap section" aria-labelledby="sim-h">
     <h2 class="h2 sim-head" id="sim-h">See the threshold at work.</h2>
-    <ClusterSim />
+    <div class="sim">
+      <div class="sim-fig"><Cluster autoplay={false} /></div>
+      <div class="sim-ctl">
+        <p class="eyebrow">Simulation</p>
+        <h3 class="sim-h">Switch operators off.</h3>
+        <p class="body">This cluster has four operators and needs any three to sign. Take one offline for an upgrade, then try a second.</p>
+      </div>
+    </div>
   </section>
 
   <section class="wrap section-tight" aria-labelledby="how-h">
@@ -86,7 +93,6 @@ const faq: { q: string; a: string; href?: string; linkText?: string }[] = [
         <a class="card doc" href="/athena_performance_report.pdf"><span class="eyebrow">Report</span><span class="doc-t">Athena performance report</span><span class="lnk">Read the PDF</span></a>
         <a class="card doc" href="/miga_labs_performance_report.pdf"><span class="eyebrow">Report</span><span class="doc-t">Miga Labs performance report</span><span class="lnk">Read the PDF</span></a>
         <a class="card doc" href="/Lido_SDVT_case_study.pdf"><span class="eyebrow">Case study</span><span class="doc-t">Lido Simple DVT</span><span class="lnk">Read the PDF</span></a>
-        <a class="card doc" href="/EtherFi_case_study.pdf"><span class="eyebrow">Case study</span><span class="doc-t">ether.fi</span><span class="lnk">Read the PDF</span></a>
       </div>
     </div>
   </section>
@@ -141,6 +147,10 @@ const faq: { q: string; a: string; href?: string; linkText?: string }[] = [
   .problem-grid { margin-top: 32px; gap: 28px; }
   .problem-t { font-weight: 600; font-size: 18px; margin-bottom: 6px; }
   .sim-head { margin-bottom: 32px; }
+  .sim { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; }
+  .sim-fig { flex: 1 1 460px; min-width: 0; }
+  .sim-ctl { flex: 1 1 300px; min-width: 0; }
+  .sim-h { font-size: 26px; margin-bottom: 10px; letter-spacing: -0.02em; }
   .steps { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; counter-reset: s; }
   .step { border-top: 2px solid var(--gt); padding-top: 18px; }
   .step-n { font-size: 13px; color: var(--gt); }

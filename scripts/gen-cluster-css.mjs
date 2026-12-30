@@ -1,9 +1,13 @@
-// Generates src/components/cluster-anim.css: the keyframes for the hero cluster
-// animation. Run `node scripts/gen-cluster-css.mjs` after changing timings.
+// Generates src/components/cluster-anim.css: the keyframes for the cluster
+// diagram. Run `node scripts/gen-cluster-css.mjs` after changing timings.
 //
-// One 12 s loop, three signing rounds (t = 0, 4, 8 s). Operator 4 signs in the
-// first round, then goes offline from 3.6 s to 11.2 s. The other three keep
-// meeting the 3-of-4 threshold, so the validator never misses a duty.
+// Without JavaScript: one 12 s loop, three signing rounds (t = 0, 4, 8 s).
+// Operator 4 signs in the first round, then goes offline from 3.6 s to 11.2 s.
+// The other three keep meeting the 3-of-4 threshold.
+//
+// With JavaScript (the interactive diagram): one 4 s round, repeated. Every
+// pulse and tick runs all the time and the script only shows or hides them, so
+// switching an operator off never restarts or desyncs an animation.
 import { writeFileSync } from 'node:fs';
 
 const LOOP = 12;
@@ -63,6 +67,24 @@ const arrivals = rounds.map((r) => [0, 1, 2].map((k) => r + delay[k] + TRAVEL));
 const a = pct(OFF[0]), a2 = pct(OFF[0] + 0.2), b = pct(OFF[1] - 0.2), b2 = pct(OFF[1]);
 css += `@keyframes ca-online { 0%, ${a} { opacity: 1; } ${a2}, ${b} { opacity: 0; } ${b2}, 100% { opacity: 1; } }\n`;
 css += `@keyframes ca-offline { 0%, ${a} { opacity: 0; } ${a2}, ${b} { opacity: 1; } ${b2}, 100% { opacity: 0; } }\n`;
+
+// Interactive rounds. ca-r-p<n>: operator n's pulse. ca-r-a<s>: a tick that lights
+// when the pulse from slot s (operator s) arrives. ca-r-ring<s>: the signature
+// ring, when slot s brings the third share.
+const ROUND = 4;
+const rp = (t) => `${((t / ROUND) * 100).toFixed(3)}%`;
+ops.forEach((S, i) => {
+  const t = delay[i];
+  css += `@keyframes ca-r-p${i + 1} { 0% { transform: ${tr(S)}; opacity: 0; } ${rp(t)} { transform: ${tr(S)}; opacity: 0; } ${rp(t + 0.15)} { opacity: 1; } ${rp(t + TRAVEL - 0.15)} { opacity: 1; } ${rp(t + TRAVEL)} { transform: ${tr(C)}; opacity: 0; } 100% { transform: ${tr(C)}; opacity: 0; } }\n`;
+});
+delay.forEach((d, i) => {
+  const on = d + TRAVEL;
+  css += `@keyframes ca-r-a${i + 1} { 0% { opacity: 0; } ${rp(on - 0.01)} { opacity: 0; } ${rp(on)} { opacity: 1; } ${rp(3.3)} { opacity: 1; } ${rp(3.5)} { opacity: 0; } 100% { opacity: 0; } }\n`;
+});
+[3, 4].forEach((slot) => {
+  const on = delay[slot - 1] + TRAVEL;
+  css += `@keyframes ca-r-ring${slot} { 0% { transform: scale(1); opacity: 0; } ${rp(on - 0.01)} { transform: scale(1); opacity: 0; } ${rp(on)} { transform: scale(1); opacity: 0.6; } ${rp(on + 1.1)} { transform: scale(1.9); opacity: 0; } 100% { transform: scale(1.9); opacity: 0; } }\n`;
+});
 
 writeFileSync(new URL('../src/components/cluster-anim.css', import.meta.url), css);
 console.log('wrote src/components/cluster-anim.css');

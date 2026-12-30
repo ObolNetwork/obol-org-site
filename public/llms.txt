@@ -106,7 +106,6 @@
 - [Athena performance report](https://obol.org/athena_performance_report.pdf): independent performance analysis.
 - [Miga Labs performance report](https://obol.org/miga_labs_performance_report.pdf): additional independent benchmarks.
 - [Built for Insto](https://obol.org/Built_for_Insto.pdf): institutional deployment reference.
-- [EtherFi case study](https://obol.org/EtherFi_case_study.pdf).
 - [Lido SDVT case study](https://obol.org/Lido_SDVT_case_study.pdf).
 
 ## Security & best practices
